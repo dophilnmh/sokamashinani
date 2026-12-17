@@ -1,0 +1,109 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  adjustStandaloneScore,
+  formationLineup,
+  formationRows,
+  parseScore,
+  parseCardType,
+  parseGoalMinute,
+  parseMatchMinutes,
+  standaloneClock,
+  standaloneClockWithSeconds,
+  standaloneStatus,
+  standaloneViewFilter,
+} from "../src/app/lib/standalone-matches.mjs";
+import { getNairobiDayRange } from "../src/app/lib/tournament-schedule.mjs";
+
+test("formations require ten outfield players and support multiple rows", () => {
+  assert.deepEqual(formationRows("4-3-3"), [4, 3, 3]);
+  assert.deepEqual(formationRows("4-3-2-1"), [4, 3, 2, 1]);
+  assert.deepEqual(formationRows("5-3-2"), [5, 3, 2]);
+  assert.throws(() => formationRows("4-4-3"), /add up to 10/);
+  assert.throws(() => formationRows("4-3-x"), /formation/);
+});
+
+test("live standalone clock shows seconds without counting through breaks", () => {
+  const kickoffAt = "2026-12-17T13:00:00Z";
+  const start = new Date(kickoffAt).getTime();
+  const match = { kickoffAt, halfMinutes: 45, breakMinutes: 15, firstHalfAdded: 2 };
+  assert.deepEqual(standaloneClockWithSeconds(match, start - 1000), { status: "scheduled", timeLabel: "" });
+  assert.deepEqual(standaloneClockWithSeconds(match, start + 9 * 60000 + 7000), { status: "live", timeLabel: "9:07" });
+  assert.deepEqual(standaloneClockWithSeconds(match, start + 45 * 60000 + 42000), { status: "live", timeLabel: "45+1:42" });
+  assert.deepEqual(standaloneClockWithSeconds(match, start + 48 * 60000 + 1000), { status: "half_time", timeLabel: "HT" });
+  assert.deepEqual(standaloneClockWithSeconds(match, start + 62 * 60000 + 13000), { status: "live", timeLabel: "45:13" });
+});
+
+test("only yellow and red cards are accepted", () => {
+  assert.equal(parseCardType("yellow_card"), "yellow_card");
+  assert.equal(parseCardType("red_card"), "red_card");
+  assert.throws(() => parseCardType("goal"), /yellow or red/);
+});
+
+test("formation uses registered names and fills all remaining positions", () => {
+  const rows = formationLineup("4-3-2-1", [
+    { firstName: "Jane", lastName: "Doe" },
+    { firstName: "Sam", lastName: "Kim" },
+  ]);
+  assert.deepEqual(rows.map((row) => row.length), [1, 4, 3, 2, 1]);
+  assert.equal(rows[0][0], "Jane Doe");
+  assert.equal(rows[1][0], "Sam Kim");
+  assert.equal(rows[1][1], "Pl 3");
+  assert.equal(rows.at(-1)[0], "Pl 11");
+});
+
+test("kickoff switches scheduled matches to live until an admin completes them", () => {
+  const match = { kickoffAt: "2026-12-17T13:00:00Z", completedAt: null };
+  assert.equal(standaloneStatus(match, new Date("2026-12-17T12:59:59Z")), "scheduled");
+  assert.equal(standaloneStatus(match, new Date("2026-12-17T13:00:00Z")), "live");
+  assert.equal(standaloneStatus({ ...match, completedAt: new Date() }), "completed");
+  const now = new Date("2026-12-17T13:00:00Z");
+  assert.deepEqual(standaloneViewFilter("live", now), { completedAt: null, kickoffAt: { $lte: now } });
+  assert.deepEqual(standaloneViewFilter("fixtures", now), { completedAt: null, kickoffAt: { $gt: now } });
+  assert.deepEqual(standaloneViewFilter("previous", now), { completedAt: { $ne: null } });
+  assert.throws(() => standaloneViewFilter("other", now), /Choose live/);
+});
+
+test("scores reject invalid, negative and fractional values", () => {
+  assert.equal(parseScore(0), 0);
+  assert.equal(parseScore(12), 12);
+  for (const score of [-1, 1.5, 1000, "2", null]) {
+    assert.throws(() => parseScore(score), /Scores must be whole numbers/);
+  }
+});
+
+test("clock advances across stoppage, break and second half with configurable durations", () => {
+  const kickoffAt = "2026-12-17T13:00:00Z";
+  const match = { kickoffAt, halfMinutes: 30, breakMinutes: 10, firstHalfAdded: 2, secondHalfAdded: 3 };
+  const at = (minute) => standaloneClock(match, new Date(kickoffAt).getTime() + minute * 60000);
+  assert.deepEqual(at(-1), { status: "scheduled", timeLabel: "" });
+  assert.deepEqual(at(29), { status: "live", timeLabel: "29'" });
+  assert.deepEqual(at(30), { status: "live", timeLabel: "30+1'" });
+  assert.deepEqual(at(31), { status: "live", timeLabel: "30+2'" });
+  assert.deepEqual(at(32), { status: "half_time", timeLabel: "HT" });
+  assert.deepEqual(at(42), { status: "live", timeLabel: "30'" });
+  assert.deepEqual(at(72), { status: "live", timeLabel: "60+1'" });
+  assert.deepEqual(at(75), { status: "full_time", timeLabel: "FT" });
+  assert.deepEqual(standaloneClock({ ...match, completedAt: new Date() }), { status: "completed", timeLabel: "FT" });
+  assert.deepEqual(standaloneClock({ kickoffAt }, new Date(kickoffAt).getTime() + 46 * 60000), { status: "half_time", timeLabel: "HT" });
+});
+
+test("goal changes preserve pre-existing scores and validate exact minutes", () => {
+  const match = { homeTeamId: "home", awayTeamId: "away", homeScore: 2, awayScore: 1 };
+  adjustStandaloneScore(match, "home", 1);
+  assert.deepEqual([match.homeScore, match.awayScore], [3, 1]);
+  adjustStandaloneScore(match, "home", -1);
+  adjustStandaloneScore(match, "away", 1);
+  assert.deepEqual([match.homeScore, match.awayScore], [2, 2]);
+  assert.throws(() => adjustStandaloneScore(match, "other", 1), /not playing/);
+  for (const minute of ["0", "34", "45+2", "90+12"]) assert.equal(parseGoalMinute(minute), minute);
+  for (const minute of ["-1", "45+0", "3.5", "1+100", "abc"]) assert.throws(() => parseGoalMinute(minute));
+  assert.equal(parseMatchMinutes(0, "Break", 0, 120), 0);
+  assert.throws(() => parseMatchMinutes(121, "Half", 1, 120));
+});
+
+test("today spans the Nairobi calendar day across UTC midnight", () => {
+  const { start, end } = getNairobiDayRange(new Date("2026-12-17T22:30:00Z"));
+  assert.equal(start.toISOString(), "2026-12-17T21:00:00.000Z");
+  assert.equal(end.toISOString(), "2026-12-18T21:00:00.000Z");
+});

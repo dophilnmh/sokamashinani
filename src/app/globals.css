@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+@theme {
+  /* Application colors */
+  --color-background: oklch(15% 0.025 160);
+  --color-foreground: oklch(97% 0.015 150);
+
+  --color-card: oklch(19% 0.03 160);
+  --color-card-foreground: oklch(97% 0.015 150);
+
+  --color-popover: oklch(19% 0.03 160);
+  --color-popover-foreground: oklch(97% 0.015 150);
+
+  /* Pitch-green accent */
+  --color-primary: oklch(75% 0.17 150);
+  --color-primary-foreground: oklch(16% 0.035 160);
+
+  /* Forest-green secondary */
+  --color-secondary: oklch(25% 0.035 158);
+  --color-secondary-foreground: oklch(97% 0.015 150);
+
+  --color-muted: oklch(28% 0.03 160);
+  --color-muted-foreground: oklch(70% 0.025 155);
+
+  --color-accent: oklch(75% 0.17 150);
+  --color-accent-foreground: oklch(16% 0.035 160);
+
+  --color-destructive: oklch(60% 0.2 25);
+  --color-destructive-foreground: oklch(100% 0 0);
+
+  --color-success: oklch(72% 0.16 150);
+  --color-success-foreground: oklch(100% 0 0);
+
+  --color-warning: oklch(70% 0.18 70);
+  --color-warning-foreground: oklch(16% 0.035 160);
+
+  --color-border: oklch(30% 0.035 158);
+  --color-input: oklch(30% 0.035 158);
+  --color-ring: oklch(75% 0.17 150);
+
+  --radius: 0.85rem;
+
+  /* Pitch-inspired highlight gradient */
+  --pitch-gradient: linear-gradient(
+    135deg,
+    oklch(79% 0.17 145) 0%,
+    oklch(67% 0.18 158) 100%
+  );
+
+  --stadium-gradient: linear-gradient(
+    180deg,
+    oklch(15% 0.025 160) 0%,
+    oklch(20% 0.04 158) 100%
+  );
+
+  /* Shadows */
+  --shadow-pitch: 0 4px 20px -4px oklch(75% 0.17 150 / 0.28);
+  --shadow-card: 0 4px 30px -8px oklch(0% 0 0 / 0.5);
+
+  --sidebar-background: oklch(12% 0.025 160);
+  --sidebar-foreground: oklch(97% 0.015 150);
+  --sidebar-primary: oklch(75% 0.17 150);
+  --sidebar-primary-foreground: oklch(16% 0.035 160);
+  --sidebar-accent: oklch(22% 0.035 158);
+  --sidebar-accent-foreground: oklch(97% 0.015 150);
+  --sidebar-border: oklch(25% 0.035 158);
+  --sidebar-ring: oklch(75% 0.17 150);
+
+  /* Light theme */
+  --color-background-light: oklch(98% 0.012 150);
+  --color-foreground-light: oklch(23% 0.04 160);
+  --color-card-light: oklch(100% 0 0);
+  --color-card-foreground-light: oklch(23% 0.04 160);
+  --color-primary-light: oklch(47% 0.14 153);
+  --color-primary-foreground-light: oklch(100% 0 0);
+  --color-secondary-light: oklch(94% 0.025 150);
+  --color-secondary-foreground-light: oklch(23% 0.04 160);
+  --color-muted-light: oklch(94% 0.02 150);
+  --color-muted-foreground-light: oklch(47% 0.035 158);
+  --color-accent-light: oklch(47% 0.14 153);
+  --color-accent-foreground-light: oklch(100% 0 0);
+  --color-border-light: oklch(89% 0.025 155);
+  --color-input-light: oklch(89% 0.025 155);
+
+  /* Font families */
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, serif;
+}
+
+/* Apply base styles */
+* {
+  border-color: var(--color-border);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif);
+}
+
+/* Utility classes */
+.pitch-text {
+  color: var(--color-primary);
+}
+
+.pitch-gradient-text {
+  background: linear-gradient(
+    135deg,
+    oklch(79% 0.17 145) 0%,
+    oklch(67% 0.18 158) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.pitch-glow {
+  box-shadow: 0 0 40px -10px oklch(75% 0.17 150 / 0.35);
+}
+
+.card-premium {
+  background-color: var(--color-card);
+  border: 1px solid oklch(30% 0.035 158 / 0.5);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+
+.stat-card {
+  background: linear-gradient(
+    135deg,
+    var(--color-secondary),
+    oklch(25% 0.035 158 / 0.5)
+  );
+  border: 1px solid oklch(30% 0.035 158 / 0.3);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  color: var(--color-muted-foreground);
+  transition: all 0.2s;
+}
+
+.nav-link:hover {
+  color: var(--color-foreground);
+  background-color: oklch(25% 0.035 158 / 0.5);
+}
+
+.nav-link.active {
+  color: var(--color-primary);
+  background-color: oklch(75% 0.17 150 / 0.1);
+  border-left: 2px solid var(--color-primary);
+}
+
+.table-premium {
+  width: 100%;
+}
+
+.table-premium th {
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-muted-foreground);
+  font-weight: 500;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid oklch(30% 0.035 158 / 0.5);
+}
+
+.table-premium td {
+  padding: 1rem;
+  border-bottom: 1px solid oklch(30% 0.035 158 / 0.3);
+  font-size: 0.875rem;
+}
+
+.table-premium tr:hover td {
+  background-color: oklch(25% 0.035 158 / 0.3);
+}
+
+.badge-compliant {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: oklch(72% 0.16 150 / 0.2);
+  color: oklch(72% 0.16 150);
+}
+
+.badge-pending {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: oklch(70% 0.18 70 / 0.2);
+  color: oklch(70% 0.18 70);
+}
+
+.badge-overdue {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: oklch(60% 0.2 25 / 0.2);
+  color: oklch(60% 0.2 25);
+}
+
+/* Animations */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.6s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.4s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Light theme variant classes */
+.light {
+  background-color: var(--color-background-light);
+  color: var(--color-foreground-light);
+}
+
+.light .card-premium {
+  background-color: var(--color-card-light);
+  color: var(--color-card-foreground-light);
+  border-color: oklch(89% 0.025 155 / 0.7);
+}

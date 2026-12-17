@@ -1,0 +1,141 @@
+import mongoose from "mongoose";
+
+const tournamentSchema = new mongoose.Schema(
+  {
+    organizationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Organization",
+      required: true,
+      index: true,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    liveStreamPriceKES: { type: Number, min: 0, validate: Number.isInteger },
+    logoUrl: { type: String, trim: true, maxlength: 1000 },
+    bannerUrl: { type: String, trim: true, maxlength: 1000 },
+    description: { type: String, trim: true, maxlength: 5000, default: "" },
+    sport: { type: String, trim: true, maxlength: 60, default: "Football" },
+    genderCategories: {
+      type: [{ type: String, enum: ["men", "women", "mixed", "open"] }],
+      default: ["open"],
+    },
+    ageCategories: {
+      type: [{ type: String, trim: true, maxlength: 40 }],
+      default: ["Open"],
+    },
+    minimumAge: { type: Number, min: 5, max: 100 },
+    maximumAge: { type: Number, min: 5, max: 100 },
+    location: { type: String, trim: true, maxlength: 200, default: "" },
+    county: { type: String, trim: true, maxlength: 80, default: "" },
+    venues: {
+      type: [{ type: String, trim: true, maxlength: 160 }],
+      default: [],
+      validate: [(items) => items.length <= 50, "A tournament can have up to 50 venues."],
+    },
+    registrationOpensAt: { type: Date },
+    registrationClosesAt: { type: Date },
+    startDate: { type: Date },
+    endDate: { type: Date },
+    teamLimit: { type: Number, min: 2, validate: Number.isInteger },
+    maxPlayersPerTeam: { type: Number, min: 1, validate: Number.isInteger, default: 25 },
+    competitionFormat: {
+      type: String,
+      enum: ["knockout", "round_robin", "league", "group_stage", "group_knockout", "custom"],
+      default: "round_robin",
+    },
+    matchRules: {
+      matchDurationMinutes: { type: Number, min: 20, max: 180, default: 90 },
+      halfTimeMinutes: { type: Number, min: 0, max: 60, default: 15 },
+      extraTimeMinutes: { type: Number, min: 0, max: 60, default: 30 },
+      penaltiesEnabled: { type: Boolean, default: true },
+      squadSize: { type: Number, min: 11, max: 40, default: 18 },
+      substitutions: { type: Number, min: 0, max: 15, default: 5 },
+      pointsForWin: { type: Number, min: 0, max: 10, default: 3 },
+      pointsForDraw: { type: Number, min: 0, max: 10, default: 1 },
+      pointsForLoss: { type: Number, min: 0, max: 10, default: 0 },
+      tieBreakers: {
+        type: [{ type: String, enum: ["goal_difference", "goals_for", "head_to_head", "wins", "fair_play"] }],
+        default: ["goal_difference", "goals_for", "head_to_head", "wins"],
+      },
+      groupCount: { type: Number, min: 2, max: 16, default: 4 },
+      qualifyingTeamsPerGroup: { type: Number, min: 1, max: 8, default: 2 },
+      walkoverGoals: { type: Number, min: 0, max: 20, default: 3 },
+      suspensionRules: { type: String, trim: true, maxlength: 2000, default: "" },
+      walkoverRules: { type: String, trim: true, maxlength: 2000, default: "" },
+      postponementRules: { type: String, trim: true, maxlength: 2000, default: "" },
+      schedulingBufferMinutes: { type: Number, min: 0, max: 180, default: 15 },
+    },
+    rules: { type: String, trim: true, maxlength: 10000, default: "" },
+    allowDuplicateTeams: { type: Boolean, default: false },
+    requirePlayerIdentification: { type: Boolean, default: false },
+    status: {
+      type: String,
+      enum: [
+        "draft",
+        "pending_payment",
+        "pending_approval",
+        "approved",
+        "rejected",
+        "active",
+        "published",
+        "completed",
+        "suspended",
+        "archived",
+      ],
+      default: "draft",
+      index: true,
+    },
+    hostingPackageSnapshot: {
+      packageId: { type: mongoose.Schema.Types.ObjectId, ref: "HostingPackage", required: true },
+      version: { type: Number, required: true },
+      name: { type: String, required: true },
+      description: { type: String, required: true },
+      priceKES: { type: Number, required: true, min: 1 },
+      maximumTeams: { type: Number, required: true, min: 2 },
+      maximumPlayers: { type: Number, required: true, min: 2 },
+      durationDays: { type: Number, required: true, min: 1 },
+      features: { type: [String], default: [] },
+    },
+    hostingFeeExempt: { type: Boolean, default: false, index: true },
+    hostingFeeExemptBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    hostingFeeExemptAt: { type: Date },
+    paymentStatus: {
+      type: String,
+      enum: ["unpaid", "pending", "successful", "failed", "cancelled", "expired", "refunded", "reversed"],
+      default: "unpaid",
+      index: true,
+    },
+    approvalStatus: {
+      type: String,
+      enum: [
+        "awaiting_payment",
+        "pending_approval",
+        "approved",
+        "rejected",
+        "changes_requested",
+        "suspended",
+      ],
+      default: "awaiting_payment",
+      index: true,
+    },
+    currentPaymentId: { type: mongoose.Schema.Types.ObjectId, ref: "Payment" },
+    successfulPaymentId: { type: mongoose.Schema.Types.ObjectId, ref: "Payment" },
+    approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    approvedAt: { type: Date },
+    approvalNotes: { type: String, maxlength: 1000 },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    reviewedAt: { type: Date },
+  },
+  { timestamps: true }
+);
+
+tournamentSchema.index({ organizationId: 1, createdAt: -1 });
+tournamentSchema.index({ paymentStatus: 1, approvalStatus: 1, createdAt: -1 });
+tournamentSchema.index({ status: 1, registrationOpensAt: 1, registrationClosesAt: 1 });
+
+export default mongoose.models.Tournament ||
+  mongoose.model("Tournament", tournamentSchema);

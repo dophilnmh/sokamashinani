@@ -24,6 +24,12 @@ export function getNairobiDayRange(now = new Date()) {
   return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
 }
 
+export function getPreviousMatchesRange(now = new Date()) {
+  const end = now instanceof Date ? now : new Date(now);
+  if (Number.isNaN(end.getTime())) throw new RangeError("Invalid date.");
+  return { start: new Date(end.getTime() - 5 * 24 * 60 * 60 * 1000), end };
+}
+
 export function getTournamentDateStatus(tournament, now = new Date()) {
   const today = nairobiDateKey(now);
   const start = nairobiDateKey(tournament?.startDate);

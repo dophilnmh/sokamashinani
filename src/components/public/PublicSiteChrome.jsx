@@ -83,10 +83,10 @@ export default function PublicSiteChrome({ children }) {
             ))}
             {status === "authenticated" ? (
               <Link
-                href="/dashboard"
+                href="/login"
                 className="rounded-lg bg-primary px-3 py-2 font-semibold text-primary-foreground transition hover:opacity-90"
               >
-                Dashboard
+                Login
               </Link>
             ) : (
               <>
@@ -123,10 +123,10 @@ export default function PublicSiteChrome({ children }) {
               </Link>
             ))}
             <Link
-              href={status === "authenticated" ? "/dashboard" : "/register"}
+              href={status === "authenticated" ? "/login" : "/register"}
               className="transition hover:text-primary"
             >
-              {status === "authenticated" ? "Dashboard" : "Join Sokamashinani"}
+              {status === "authenticated" ? "Login" : "Join Sokamashinani"}
             </Link>
           </nav>
           <span>© {new Date().getFullYear()} Sokamashinani</span>

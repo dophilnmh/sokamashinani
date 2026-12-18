@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { formatElapsedClock } from "@/app/lib/match-clock.mjs";
 import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
+import ScoreboardHighlights from "@/components/highlights/ScoreboardHighlights";
 import InlineMatchDetails from "@/components/public/InlineMatchDetails";
 
 const VIEWS = [
@@ -21,6 +22,20 @@ const LIVE_STATUSES = new Set([
   "extra_time",
   "penalty_shootout",
 ]);
+
+const MATCH_DATE_KEY_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Nairobi",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const MATCH_DATE_LABEL_FORMATTER = new Intl.DateTimeFormat("en-KE", {
+  timeZone: "Africa/Nairobi",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
 
 function initials(name = "") {
   return name
@@ -134,6 +149,26 @@ function groupByTournament(matches) {
   return [...groups.values()];
 }
 
+function groupByDate(matches) {
+  const groups = new Map();
+  for (const match of matches) {
+    const date = new Date(match.kickoffAt);
+    const dateKey = MATCH_DATE_KEY_FORMATTER
+      .formatToParts(date)
+      .filter(({ type }) => ["year", "month", "day"].includes(type))
+      .map(({ value }) => value)
+      .join("-");
+    const group = groups.get(dateKey) || {
+      key: dateKey,
+      label: MATCH_DATE_LABEL_FORMATTER.format(date),
+      matches: [],
+    };
+    group.matches.push(match);
+    groups.set(dateKey, group);
+  }
+  return [...groups.values()];
+}
+
 export default function PublicScoreboard({ initialView = "today" }) {
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -188,7 +223,13 @@ export default function PublicScoreboard({ initialView = "today" }) {
   }, [initialView]);
 
   const selectedView = VIEWS.find(({ id }) => id === initialView) || VIEWS[0];
-  const tournamentGroups = groupByTournament(matches);
+  const matchGroups = initialView === "previous"
+    ? groupByDate(matches).map((group) => ({
+        ...group,
+        tournaments: groupByTournament(group.matches),
+      }))
+    : [{ key: "matches", label: "", tournaments: groupByTournament(matches) }];
+  const hasMatches = matchGroups.some((group) => group.tournaments.length);
 
   return (
     <main className="bg-background text-white">
@@ -267,6 +308,8 @@ export default function PublicScoreboard({ initialView = "today" }) {
             </Link>
           </nav>
 
+          <ScoreboardHighlights />
+
           {error && (
             <p role="alert" className="mb-4 rounded-lg border border-red-400/30 bg-red-400/10 p-4 text-sm text-red-200">
               {error}
@@ -276,26 +319,37 @@ export default function PublicScoreboard({ initialView = "today" }) {
             <p role="status" className="rounded-xl border border-white/10 p-8 text-center text-sm text-white/55">
               Loading matches…
             </p>
-          ) : tournamentGroups.length ? (
-            <div className="space-y-4">
-              {tournamentGroups.map((group) => (
-                <section key={group.key} className="overflow-hidden rounded-xl border border-white/10 bg-card">
-                  <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
-                    <div className="min-w-0">
-                      <h2 className="truncate text-sm font-bold">{group.name}</h2>
-                      <p className="mt-1 text-xs text-white/45">
-                        {group.county ? `${group.county} · ` : ""}{group.matches[0]?.stage?.replaceAll("_", " ")}
-                        {group.matches[0]?.groupCode ? ` · Group ${group.matches[0].groupCode}` : ""}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-white/55">
-                      {group.matches.length} {group.matches.length === 1 ? "match" : "matches"}
-                    </span>
+          ) : hasMatches ? (
+            <div className="space-y-6">
+              {matchGroups.map((dateGroup) => (
+                <section key={dateGroup.key}>
+                  {dateGroup.label && (
+                    <h2 className="mb-3 text-sm font-bold uppercase tracking-[0.12em] text-emerald-300">
+                      {dateGroup.label}
+                    </h2>
+                  )}
+                  <div className="space-y-4">
+                    {dateGroup.tournaments.map((group) => (
+                      <section key={group.key} className="overflow-hidden rounded-xl border border-white/10 bg-card">
+                        <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                          <div className="min-w-0">
+                            <h2 className="truncate text-sm font-bold">{group.name}</h2>
+                            <p className="mt-1 text-xs text-white/45">
+                              {group.county ? `${group.county} · ` : ""}{group.matches[0]?.stage?.replaceAll("_", " ")}
+                              {group.matches[0]?.groupCode ? ` · Group ${group.matches[0].groupCode}` : ""}
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-white/55">
+                            {group.matches.length} {group.matches.length === 1 ? "match" : "matches"}
+                          </span>
+                        </div>
+                        {group.matches.map((match) => {
+                          const key = `${match.kind || "tournament"}-${match._id}`;
+                          return <MatchRow key={key} match={match} view={initialView} now={now} receivedAt={receivedAt} expanded={expandedMatch === key} onToggle={() => setExpandedMatch((current) => current === key ? "" : key)} panelId={`match-details-${key}`} />;
+                        })}
+                      </section>
+                    ))}
                   </div>
-                  {group.matches.map((match) => {
-                    const key = `${match.kind || "tournament"}-${match._id}`;
-                    return <MatchRow key={key} match={match} view={initialView} now={now} receivedAt={receivedAt} expanded={expandedMatch === key} onToggle={() => setExpandedMatch((current) => current === key ? "" : key)} panelId={`match-details-${key}`} />;
-                  })}
                 </section>
               ))}
             </div>

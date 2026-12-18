@@ -1,6 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getTournamentDateStatus } from "../src/app/lib/tournament-schedule.mjs";
+import {
+  getPreviousMatchesRange,
+  getTournamentDateStatus,
+} from "../src/app/lib/tournament-schedule.mjs";
+
+test("previous match range covers the five days ending at the current time", () => {
+  const now = new Date("2026-04-07T12:30:00.000Z");
+  const range = getPreviousMatchesRange(now);
+  assert.equal(range.start.toISOString(), "2026-04-02T12:30:00.000Z");
+  assert.equal(range.end, now);
+});
 
 test("classifies tournament dates by the Nairobi calendar day", () => {
   const tournament = {

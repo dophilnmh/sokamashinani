@@ -7,7 +7,10 @@ import connect from "@/app/utils/db";
 import { ApiError, apiErrorResponse } from "@/app/lib/api";
 import { getMatchClockSnapshot } from "@/app/lib/match-logic.mjs";
 import { standaloneClock, standaloneViewFilter } from "@/app/lib/standalone-matches.mjs";
-import { getNairobiDayRange } from "@/app/lib/tournament-schedule.mjs";
+import {
+  getNairobiDayRange,
+  getPreviousMatchesRange,
+} from "@/app/lib/tournament-schedule.mjs";
 
 const MATCH_VIEWS = new Set(["today", "live", "fixtures", "previous"]);
 const LIVE_STATUSES = [
@@ -16,7 +19,6 @@ const LIVE_STATUSES = [
   "half_time",
   "extra_time",
   "penalty_shootout",
-  "full_time",
 ];
 
 export async function GET(request) {
@@ -39,16 +41,19 @@ export async function GET(request) {
     };
     const now = new Date();
     const { start, end } = getNairobiDayRange(now);
+    const previousRange = view === "previous" ? getPreviousMatchesRange(now) : null;
     if (view === "today") {
       filter.status = { $nin: ["draft", "bye"] };
       filter.kickoffAt = { $gte: start, $lt: end };
     } else if (view === "live") {
       filter.status = { $in: LIVE_STATUSES };
+      filter.kickoffAt = { $gte: start, $lt: end };
     } else if (view === "fixtures") {
       filter.status = { $in: ["scheduled", "postponed"] };
       filter.kickoffAt = { $exists: true };
     } else {
-      filter.status = "completed";
+      filter.status = { $in: ["completed", "full_time"] };
+      filter.kickoffAt = { $gte: previousRange.start, $lt: previousRange.end };
     }
 
     const matches = await Match.find(filter)
@@ -59,18 +64,28 @@ export async function GET(request) {
         "tournamentId stage groupCode roundNumber homeTeamId awayTeamId venue kickoffAt status homeScore awayScore clock"
       )
       .sort(view === "previous" ? { kickoffAt: -1, updatedAt: -1 } : { kickoffAt: 1 })
-      .limit(view === "today" ? 0 : view === "previous" ? 50 : 100)
+      .limit(view === "today" || view === "previous" ? 0 : 100)
       .lean();
 
     const standaloneFilter = view === "today"
       ? { kickoffAt: { $gte: start, $lt: end } }
+      : view === "live"
+        ? {
+            ...standaloneViewFilter(view, now),
+            kickoffAt: { $gte: start, $lt: end, $lte: now },
+          }
+        : view === "previous"
+          ? {
+              completedAt: { $ne: null },
+              kickoffAt: { $gte: previousRange.start, $lt: previousRange.end },
+            }
       : standaloneViewFilter(view, now);
     const standaloneMatches = await StandaloneMatch.find(standaloneFilter)
       .populate("homeTeamId", "teamName")
       .populate("awayTeamId", "teamName")
       .select("homeTeamId awayTeamId county kickoffAt homeScore awayScore completedAt halfMinutes breakMinutes firstHalfAdded secondHalfAdded")
       .sort(view === "previous" ? { kickoffAt: -1 } : { kickoffAt: 1 })
-      .limit(view === "today" ? 0 : view === "previous" ? 50 : 100)
+      .limit(view === "today" || view === "previous" ? 0 : 100)
       .lean();
     const result = [
       ...matches.map((match) => ({
@@ -83,13 +98,13 @@ export async function GET(request) {
         tournamentId: { _id: "local", name: "Local matches", county: "" },
         ...standaloneClock(match, now.getTime()),
       })),
-    ];
+    ].filter((match) => view !== "live" || LIVE_STATUSES.includes(match.status));
     result.sort((a, b) => {
       const difference = new Date(a.kickoffAt || 0) - new Date(b.kickoffAt || 0);
       return view === "previous" ? -difference : difference;
     });
     return NextResponse.json({
-      matches: view === "today" ? result : result.slice(0, view === "previous" ? 50 : 100),
+      matches: view === "today" || view === "previous" ? result : result.slice(0, 100),
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return apiErrorResponse(error);

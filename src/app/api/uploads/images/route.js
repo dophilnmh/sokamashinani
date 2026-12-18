@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import cloudinary from "@/app/config/cloudinary";
 import Player from "@/app/models/Player";
 import Team from "@/app/models/Team";
+import StandaloneTeam from "@/app/models/StandaloneTeam";
 import Tournament from "@/app/models/Tournament";
 import connect from "@/app/utils/db";
 import { ApiError, apiErrorResponse } from "@/app/lib/api";
@@ -13,6 +14,7 @@ import {
 } from "@/app/lib/authz";
 import { assertTeamOwnership } from "@/app/lib/competition-auth";
 import { writeAuditLog } from "@/app/lib/audit";
+import { USER_ROLES } from "@/app/lib/roles";
 
 export const runtime = "nodejs";
 
@@ -94,6 +96,15 @@ export async function POST(request) {
         await Team.updateOne({ _id: team._id }, { $set: { logoUrl: url } });
       };
       resourceType = "team";
+    } else if (targetType === "standalone-team-logo") {
+      if (user.role !== USER_ROLES.SYSTEM_OWNER) throw new ApiError(403, "Only the system owner can update this badge.");
+      const team = await StandaloneTeam.findOne({ _id: targetId, deletedAt: null });
+      if (!team) throw new ApiError(404, "Team not found.");
+      folder = `localscore/standalone-teams/${team._id}`;
+      updateTarget = async (url) => {
+        await StandaloneTeam.updateOne({ _id: team._id, deletedAt: null }, { $set: { logoUrl: url } });
+      };
+      resourceType = "standalone_team";
     } else if (targetType === "player-photo") {
       const player = await Player.findById(targetId);
       if (!player) throw new ApiError(404, "Player not found.");

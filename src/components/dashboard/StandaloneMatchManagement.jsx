@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import counties from "@/lib/kenyan_counties.json";
+import wardsByCounty from "@/lib/kenyan_wards.json";
 
 const fieldClass = "w-full rounded border bg-background px-3 py-2";
 const buttonClass = "rounded border px-3 py-2 text-sm disabled:opacity-50";
@@ -20,25 +22,35 @@ function localDateTime(value) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
-function TeamForm({ team, busy, onSave }) {
+function TeamForm({ team, formations, busy, onSave }) {
   const [county, setCounty] = useState(team?.county || "");
   const [subCounty, setSubCounty] = useState(team?.subCounty || "");
+  const [constituency, setConstituency] = useState(team?.constituency || "");
+  const [ward, setWard] = useState(team?.ward || "");
+  const [formation, setFormation] = useState(team?.formation || "4-3-3");
   const [players, setPlayers] = useState(team?.players?.length ? team.players : [{ firstName: "", lastName: "" }]);
   const selected = counties.find((item) => item.name === county);
+  const constituencies = wardsByCounty[String(selected?.code)] || [];
+  const selectedConstituency = constituencies.find((item) => item.name === constituency);
   return (
     <form className="grid gap-3 sm:grid-cols-2" onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
       onSave({
-        teamName: form.get("teamName"), formation: form.get("formation"),
-        coach: form.get("coach"), assistant: form.get("assistant"), county, subCounty,
+        teamName: form.get("teamName"), formation: formation === "custom" ? form.get("customFormation") : formation,
+        coach: form.get("coach"), assistant: form.get("assistant"), county, subCounty, constituency, ward,
         players: players.filter((player) => player.firstName.trim() || player.lastName.trim()),
-      });
+      }, form.get("badge"));
     }}>
       <label className="space-y-1 text-sm"><span>Team name</span><input name="teamName" required maxLength={120} defaultValue={team?.teamName} className={fieldClass} /></label>
-      <label className="space-y-1 text-sm"><span>Formation</span><input name="formation" defaultValue={team?.formation || "4-3-3"} required pattern="[1-9](-[1-9]){1,4}" className={fieldClass} /><span className="block text-xs text-muted-foreground">Ten outfield positions, e.g. 4-3-2-1.</span></label>
-      <label className="space-y-1 text-sm"><span>County</span><select required value={county} onChange={(event) => { setCounty(event.target.value); setSubCounty(""); }} className={fieldClass}><option value="">Select county</option>{counties.map((item) => <option key={item.code} value={item.name}>{item.name}</option>)}</select></label>
+      <label className="space-y-1 text-sm"><span>Formation</span><select value={formation} onChange={(event) => setFormation(event.target.value)} className={fieldClass}>{formations.map((value) => <option key={value} value={value}>{value}</option>)}<option value="custom">Add a formation</option></select></label>
+      {formation === "custom" && <label className="space-y-1 text-sm"><span>New formation</span><input name="customFormation" required pattern="[1-9](-[1-9]){1,4}" maxLength={20} placeholder="4-3-2-1" className={fieldClass} /><span className="block text-xs text-muted-foreground">Rows must add up to ten outfield players.</span></label>}
+      <label className="space-y-1 text-sm"><span>County</span><select required value={county} onChange={(event) => { setCounty(event.target.value); setSubCounty(""); setConstituency(""); setWard(""); }} className={fieldClass}><option value="">Select county</option>{counties.map((item) => <option key={item.code} value={item.name}>{item.name}</option>)}</select></label>
       <label className="space-y-1 text-sm"><span>Sub-county</span><select required disabled={!selected} value={subCounty} onChange={(event) => setSubCounty(event.target.value)} className={fieldClass}><option value="">Select sub-county</option>{selected?.sub_counties.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+      <label className="space-y-1 text-sm"><span>Constituency</span><select required disabled={!selected} value={constituency} onChange={(event) => { setConstituency(event.target.value); setWard(""); }} className={fieldClass}><option value="">Select constituency</option>{constituencies.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}</select></label>
+      <label className="space-y-1 text-sm"><span>Ward</span><select required disabled={!selectedConstituency} value={ward} onChange={(event) => setWard(event.target.value)} className={fieldClass}><option value="">Select ward</option>{selectedConstituency?.wards.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+      <label className="space-y-1 text-sm"><span>Team badge (optional)</span><input name="badge" type="file" accept="image/jpeg,image/png,image/webp" className={fieldClass} /><span className="block text-xs text-muted-foreground">JPEG, PNG or WebP, up to 5 MB.</span></label>
+      {team?.logoUrl && <Image src={team.logoUrl} alt={`${team.teamName} badge`} width={64} height={64} className="h-16 w-16 object-contain" />}
       <label className="space-y-1 text-sm"><span>Coach</span><input name="coach" required maxLength={120} defaultValue={team?.coach} className={fieldClass} /></label>
       <label className="space-y-1 text-sm"><span>Assistant coach</span><input name="assistant" required maxLength={120} defaultValue={team?.assistant} className={fieldClass} /></label>
       <fieldset className="space-y-2 sm:col-span-2"><legend className="font-medium">Team members (up to 40)</legend>
@@ -124,6 +136,7 @@ function CardForm({ match, card, teams, busy, onSave }) {
 
 export default function StandaloneMatchManagement() {
   const [teams, setTeams] = useState([]);
+  const [formations, setFormations] = useState(["4-3-3"]);
   const [matches, setMatches] = useState([]);
   const [dialog, setDialog] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -133,6 +146,7 @@ export default function StandaloneMatchManagement() {
   const refresh = useCallback(async () => {
     const [teamResult, matchResult] = await Promise.all([request("/api/owner/standalone-teams"), request("/api/owner/standalone-matches")]);
     setTeams(teamResult.teams);
+    setFormations(teamResult.formations);
     setMatches(matchResult.matches);
   }, []);
 
@@ -141,7 +155,7 @@ export default function StandaloneMatchManagement() {
     async function load() {
       try {
         const [teamResult, matchResult] = await Promise.all([request("/api/owner/standalone-teams"), request("/api/owner/standalone-matches")]);
-        if (active) { setTeams(teamResult.teams); setMatches(matchResult.matches); }
+        if (active) { setTeams(teamResult.teams); setFormations(teamResult.formations); setMatches(matchResult.matches); }
       } catch (loadError) { if (active) setError(loadError.message); }
     }
     load();
@@ -149,17 +163,32 @@ export default function StandaloneMatchManagement() {
     return () => { active = false; clearInterval(timer); };
   }, []);
 
-  async function perform(path, method, data, success) {
+  async function perform(path, method, data, success, badge) {
     setBusy(true); setError(""); setMessage("");
     let saved = false;
     try {
-      await request(path, { method, ...(data ? { body: JSON.stringify(data) } : {}) });
+      if (badge?.size && (!["image/jpeg", "image/png", "image/webp"].includes(badge.type) || badge.size > 5 * 1024 * 1024)) {
+        throw new Error("Upload a JPEG, PNG, or WebP image no larger than 5 MB.");
+      }
+      const result = await request(path, { method, ...(data ? { body: JSON.stringify(data) } : {}) });
       saved = true;
       setDialog(null);
-      setMessage(success);
+      if (badge?.size) {
+        const form = new FormData();
+        form.append("file", badge);
+        form.append("targetType", "standalone-team-logo");
+        form.append("targetId", result.team._id);
+        const response = await fetch("/api/uploads/images", { method: "POST", body: form });
+        const upload = await response.json();
+        if (!response.ok) throw new Error(`Badge upload failed: ${upload.error || "Request failed."}`);
+      }
       await refresh();
+      setMessage(success);
     } catch (requestError) {
-      setError(saved ? `Saved, but the list could not be refreshed: ${requestError.message}` : requestError.message);
+      setError(saved ? `Saved, but ${requestError.message}` : requestError.message);
+      if (saved) {
+        try { await refresh(); } catch (refreshError) { setError(`Saved, but ${requestError.message} Refresh failed: ${refreshError.message}`); }
+      }
     } finally { setBusy(false); }
   }
 
@@ -174,7 +203,7 @@ export default function StandaloneMatchManagement() {
       {message && <p role="status" className="text-sm text-success">{message}</p>}
       <section className="space-y-3 rounded-lg border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Registered teams ({teams.length})</h2><button onClick={() => open({ type: "team" })} className={buttonClass}>Register team</button></div>
-        {teams.map((team) => <article key={team._id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm"><div><p className="font-medium">{team.teamName}</p><p className="text-muted-foreground">{team.county}, {team.subCounty} · {team.players.length} players · {team.formation}</p></div><div className="flex gap-2"><button onClick={() => open({ type: "team", team })} className={buttonClass}>Edit</button><button disabled={busy} onClick={() => { if (window.confirm(`Delete ${team.teamName}? Teams used in matches cannot be deleted.`)) perform(`/api/owner/standalone-teams/${team._id}`, "DELETE", null, "Team deleted."); }} className={buttonClass}>Delete</button></div></article>)}
+        {teams.map((team) => <article key={team._id} className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm"><div className="flex items-center gap-3">{team.logoUrl && <Image src={team.logoUrl} alt="" width={40} height={40} className="h-10 w-10 object-contain" />}<div><p className="font-medium">{team.teamName}</p><p className="text-muted-foreground">{[team.county, team.subCounty, team.constituency, team.ward].filter(Boolean).join(", ")} · {team.players.length} players · {team.formation}</p></div></div><div className="flex gap-2"><button onClick={() => open({ type: "team", team })} className={buttonClass}>Edit</button><button disabled={busy} onClick={() => { if (window.confirm(`Delete ${team.teamName}? Teams used in matches cannot be deleted.`)) perform(`/api/owner/standalone-teams/${team._id}`, "DELETE", null, "Team deleted."); }} className={buttonClass}>Delete</button></div></article>)}
         {!teams.length && <p className="text-sm text-muted-foreground">No teams registered yet.</p>}
       </section>
       <section className="space-y-3">
@@ -197,7 +226,7 @@ export default function StandaloneMatchManagement() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{dialog?.type === "team" ? "Enter the team, location and players." : dialog?.type === "match" ? "Configure the fixture and match timing." : dialog?.type === "card" ? "Choose the player, card and match minute." : "Choose the scorer, optional assist and exact match minute."}</DialogDescription></DialogHeader>
           {error && <p role="alert" className="rounded border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
-          {dialog?.type === "team" && <TeamForm team={dialog.team} busy={busy} onSave={(data) => perform(dialog.team ? `/api/owner/standalone-teams/${dialog.team._id}` : "/api/owner/standalone-teams", dialog.team ? "PATCH" : "POST", data, "Team saved.")} />}
+          {dialog?.type === "team" && <TeamForm team={dialog.team} formations={formations} busy={busy} onSave={(data, badge) => perform(dialog.team ? `/api/owner/standalone-teams/${dialog.team._id}` : "/api/owner/standalone-teams", dialog.team ? "PATCH" : "POST", data, "Team saved.", badge)} />}
           {dialog?.type === "match" && <MatchForm match={dialog.match} teams={teams} busy={busy} onSave={(data) => perform(dialog.match ? `/api/owner/standalone-matches/${dialog.match._id}` : "/api/owner/standalone-matches", dialog.match ? "PATCH" : "POST", dialog.match ? { ...data, action: "edit" } : data, "Match saved.")} />}
           {dialog?.type === "goal" && currentMatch && <GoalForm match={currentMatch} goal={dialog.goal} teams={teams} busy={busy} onSave={(data) => perform(`/api/owner/standalone-matches/${currentMatch._id}`, "PATCH", { ...data, action: dialog.goal ? "edit_goal" : "add_goal", ...(dialog.goal ? { goalId: dialog.goal._id } : {}) }, "Goal saved.")} />}
           {dialog?.type === "card" && currentMatch && <CardForm match={currentMatch} card={dialog.card} teams={teams} busy={busy} onSave={(data) => perform(`/api/owner/standalone-matches/${currentMatch._id}`, "PATCH", { ...data, action: dialog.card ? "edit_card" : "add_card", ...(dialog.card ? { cardId: dialog.card._id } : {}) }, "Card saved.")} />}

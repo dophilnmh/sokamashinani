@@ -41,6 +41,17 @@ existing MongoDB connection string. Existing databases and collections are
 not migrated or modified by this setup. Set an appropriate database name and
 grant the MongoDB user access to it before using account flows.
 
+Standalone team registration supports reusable custom formations, a ward
+selected by county and constituency, and optional badge uploads. Existing teams
+must choose a constituency and ward when edited. Badge uploads use the
+Cloudinary configuration described below.
+
+The ward lookup is adapted from [kenya-locations](https://github.com/DavidAmunga/kenya-locations),
+with data from the IEBC and KNBS, licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is grouped by
+county and constituency; constituency and administrative sub-county boundaries
+are not assumed to be identical.
+
 New users verify their email before signing in. Requests for organizer, team
 manager, match official, and sports media roles begin as public visitor accounts
 and require approval by a system owner. Broadcaster applications can be

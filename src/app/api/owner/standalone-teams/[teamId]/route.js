@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import StandaloneTeam from "@/app/models/StandaloneTeam";
+import StandaloneFormation from "@/app/models/StandaloneFormation";
 import StandaloneMatch from "@/app/models/StandaloneMatch";
 import connect from "@/app/utils/db";
 import { apiErrorResponse, ApiError, readJson } from "@/app/lib/api";
@@ -18,6 +19,7 @@ export async function PATCH(request, { params }) {
     const team = await StandaloneTeam.findOne({ _id: teamId, deletedAt: null });
     if (!team) throw new ApiError(404, "Team not found.");
     team.set(parseTeamInput(body, team.players));
+    await StandaloneFormation.updateOne({ formation: team.formation }, { $setOnInsert: { formation: team.formation } }, { upsert: true });
     await team.save();
     await writeAuditLog({ actorId: actor._id, actorRole: actor.role, action: "standalone_team.updated", resourceType: "standalone_team", resourceId: teamId });
     return NextResponse.json({ team });

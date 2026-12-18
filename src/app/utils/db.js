@@ -29,6 +29,7 @@ const connect = async () => {
     }
 
     await mongoose.connect(mongoURI, { dbName: databaseName });
+    console.log("MongoDB connection established.");
   } catch (error) {
     console.error("MongoDB connection error:", error.message);
     throw new Error("Unable to connect to the Sokamashinani database.", {

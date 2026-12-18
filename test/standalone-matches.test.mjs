@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { validateWard } from "../src/app/lib/standalone-wards.mjs";
 import {
   adjustStandaloneScore,
   formationLineup,
@@ -14,6 +16,16 @@ import {
   standaloneViewFilter,
 } from "../src/app/lib/standalone-matches.mjs";
 import { getNairobiDayRange } from "../src/app/lib/tournament-schedule.mjs";
+
+test("wards are validated against the selected county and constituency", () => {
+  const wards = JSON.parse(readFileSync(new URL("../src/lib/kenyan_wards.json", import.meta.url), "utf8"));
+  const constituencies = Object.values(wards).flat();
+  assert.equal(constituencies.length, 290);
+  assert.equal(constituencies.reduce((total, item) => total + item.wards.length, 0), 1450);
+  assert.deepEqual(validateWard(wards, 47, "Westlands", "Kangemi"), { constituency: "Westlands", ward: "Kangemi" });
+  assert.throws(() => validateWard(wards, 1, "Westlands", "Kangemi"), /valid constituency and ward/);
+  assert.throws(() => validateWard(wards, 47, "Westlands", "Airport"), /valid constituency and ward/);
+});
 
 test("formations require ten outfield players and support multiple rows", () => {
   assert.deepEqual(formationRows("4-3-3"), [4, 3, 3]);

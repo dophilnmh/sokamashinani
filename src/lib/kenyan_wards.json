@@ -1,0 +1,2996 @@
+{
+  "1": [
+    {
+      "name": "Changamwe",
+      "wards": [
+        "Airport",
+        "Chaani",
+        "Changamwe",
+        "Kipevu",
+        "Port reitz"
+      ]
+    },
+    {
+      "name": "Jomvu",
+      "wards": [
+        "Jomvu kuu",
+        "Mikindani",
+        "Miritini"
+      ]
+    },
+    {
+      "name": "Kisauni",
+      "wards": [
+        "Bamburi",
+        "Junda",
+        "Magogoni",
+        "Mjambere",
+        "Mtopanga",
+        "Mwakirunge",
+        "Shanzu"
+      ]
+    },
+    {
+      "name": "Likoni",
+      "wards": [
+        "Bofu",
+        "Likoni",
+        "Mtongwe",
+        "Shika adabu",
+        "Timbwani"
+      ]
+    },
+    {
+      "name": "Mvita",
+      "wards": [
+        "Majengo",
+        "Mji wa kale/Makadara",
+        "Shimanzi/Ganjoni",
+        "Tononoka",
+        "Tudor"
+      ]
+    },
+    {
+      "name": "Nyali",
+      "wards": [
+        "Frere Town",
+        "Kadzandani",
+        "Kongowea",
+        "Mkomani",
+        "Ziwa la Ng'ombe"
+      ]
+    }
+  ],
+  "2": [
+    {
+      "name": "Kinango",
+      "wards": [
+        "Chengoni/Samburu",
+        "Kasemeni",
+        "Kinango",
+        "Mackinnon-road",
+        "Mwavumbo",
+        "Nadavaya",
+        "Puma"
+      ]
+    },
+    {
+      "name": "Lungalunga",
+      "wards": [
+        "Dzombo",
+        "Mwereni",
+        "Pongwekikoneni",
+        "Vanga"
+      ]
+    },
+    {
+      "name": "Matuga",
+      "wards": [
+        "Kubo South",
+        "Mkongani",
+        "Tiwi",
+        "Tsimba golini",
+        "Waa"
+      ]
+    },
+    {
+      "name": "Msambweni",
+      "wards": [
+        "Gombatobongwe",
+        "Kinondo",
+        "Ramisi",
+        "Ukunda"
+      ]
+    }
+  ],
+  "3": [
+    {
+      "name": "Ganze",
+      "wards": [
+        "Bamba",
+        "Ganze",
+        "Jaribuni",
+        "Sokoke"
+      ]
+    },
+    {
+      "name": "Kaloleni",
+      "wards": [
+        "Kaloleni",
+        "Kayafungo",
+        "Mariakani",
+        "Mwanamwinga"
+      ]
+    },
+    {
+      "name": "Kilifi North",
+      "wards": [
+        "Dabaso",
+        "Kibarani",
+        "Matsangoni",
+        "Mnarani",
+        "Sokoni",
+        "Tezo",
+        "Watamu"
+      ]
+    },
+    {
+      "name": "Kilifi South",
+      "wards": [
+        "Chasimba",
+        "Junju",
+        "Mtepeni",
+        "Mwarakaya",
+        "Shimo la tewa"
+      ]
+    },
+    {
+      "name": "Magarini",
+      "wards": [
+        "Adu",
+        "Garashi",
+        "Gongoni",
+        "Magarini",
+        "Marafa",
+        "Sabaki"
+      ]
+    },
+    {
+      "name": "Malindi",
+      "wards": [
+        "Ganda",
+        "Jilore",
+        "Kakuyuni",
+        "Malindi Town",
+        "Shella"
+      ]
+    },
+    {
+      "name": "Rabai",
+      "wards": [
+        "Kambe/Ribe",
+        "Mwawesa",
+        "Rabai/Kisurutini",
+        "Ruruma"
+      ]
+    }
+  ],
+  "4": [
+    {
+      "name": "Bura",
+      "wards": [
+        "Bangale",
+        "Bura",
+        "Chewele",
+        "Madogo",
+        "Sala"
+      ]
+    },
+    {
+      "name": "Galole",
+      "wards": [
+        "Chewani",
+        "Kinakomba",
+        "Mikinduni",
+        "Wayu"
+      ]
+    },
+    {
+      "name": "Garsen",
+      "wards": [
+        "Garsen Central",
+        "Garsen North",
+        "Garsen South",
+        "Garsen West",
+        "Kipini East",
+        "Kipini West"
+      ]
+    }
+  ],
+  "5": [
+    {
+      "name": "Lamu East",
+      "wards": [
+        "Basuba",
+        "Faza",
+        "Kiunga"
+      ]
+    },
+    {
+      "name": "Lamu West",
+      "wards": [
+        "Bahari",
+        "Hindi",
+        "Hongwe",
+        "Mkomani",
+        "Mkunumbi",
+        "Shella",
+        "Witu"
+      ]
+    }
+  ],
+  "6": [
+    {
+      "name": "Mwatate",
+      "wards": [
+        "Bura",
+        "Chawia",
+        "Mwatate",
+        "Rong'e",
+        "Wusi/Kishamba"
+      ]
+    },
+    {
+      "name": "Taveta",
+      "wards": [
+        "Bomeni",
+        "Chala",
+        "Mahoo",
+        "Mata",
+        "Mboghoni"
+      ]
+    },
+    {
+      "name": "Voi",
+      "wards": [
+        "Kaloleni",
+        "Kasigau",
+        "Marungu",
+        "Mbololo",
+        "Ngolia",
+        "Sagalla"
+      ]
+    },
+    {
+      "name": "Wundanyi",
+      "wards": [
+        "Mwanda/Mgange",
+        "Werugha",
+        "Wumingu/Kishushe",
+        "Wundanyi/Mbale"
+      ]
+    }
+  ],
+  "7": [
+    {
+      "name": "Balambala",
+      "wards": [
+        "Balambala",
+        "Danyere",
+        "Jara jara",
+        "Saka",
+        "Sankuri"
+      ]
+    },
+    {
+      "name": "Dadaab",
+      "wards": [
+        "Abakaile",
+        "Dadaab",
+        "Damajale",
+        "Dertu",
+        "Labasigale",
+        "Liboi"
+      ]
+    },
+    {
+      "name": "Fafi",
+      "wards": [
+        "Bura",
+        "Dekaharia",
+        "Fafi",
+        "Jarajila",
+        "Nanighi"
+      ]
+    },
+    {
+      "name": "Garissa Township",
+      "wards": [
+        "Galbet",
+        "Iftin",
+        "Township",
+        "Waberi"
+      ]
+    },
+    {
+      "name": "Ijara",
+      "wards": [
+        "Hulugho",
+        "Ijara",
+        "Masalani",
+        "Sangailu"
+      ]
+    },
+    {
+      "name": "Lagdera",
+      "wards": [
+        "Baraki",
+        "Benane",
+        "Goreale",
+        "Maalimin",
+        "Modogashe",
+        "Sabena"
+      ]
+    }
+  ],
+  "8": [
+    {
+      "name": "Eldas",
+      "wards": [
+        "Della",
+        "Eldas",
+        "Elnur/Tula tula",
+        "Lakoley south/Basir"
+      ]
+    },
+    {
+      "name": "Tarbaj",
+      "wards": [
+        "Elben",
+        "Sarman",
+        "Tarbaj",
+        "Wargadud"
+      ]
+    },
+    {
+      "name": "Wajir East",
+      "wards": [
+        "Barwago",
+        "Khorof/Harar",
+        "Township",
+        "Wagberi"
+      ]
+    },
+    {
+      "name": "Wajir North",
+      "wards": [
+        "Batalu",
+        "Bute",
+        "Danaba",
+        "Godoma",
+        "Gurar",
+        "Korondile",
+        "Malkagufu"
+      ]
+    },
+    {
+      "name": "Wajir South",
+      "wards": [
+        "Benane",
+        "Burder",
+        "Dadaja bulla",
+        "Diif",
+        "Habasswein",
+        "Ibrahim ure",
+        "Lagboghol South"
+      ]
+    },
+    {
+      "name": "Wajir West",
+      "wards": [
+        "Ademasajide",
+        "Arbajahan",
+        "Hadado/Athibohol",
+        "Wagalla/Ganyure"
+      ]
+    }
+  ],
+  "9": [
+    {
+      "name": "Banissa",
+      "wards": [
+        "Banissa",
+        "Derkhale",
+        "Guba",
+        "Kiliwehiri",
+        "Malkamari"
+      ]
+    },
+    {
+      "name": "Lafey",
+      "wards": [
+        "Alungo gof",
+        "Fino",
+        "Lafey",
+        "Libehia",
+        "Warankara"
+      ]
+    },
+    {
+      "name": "Mandera East",
+      "wards": [
+        "Arabia",
+        "Bulla mpya",
+        "Khalalio",
+        "Neboi",
+        "Township"
+      ]
+    },
+    {
+      "name": "Mandera North",
+      "wards": [
+        "Ashabito",
+        "Guticha",
+        "Morothile",
+        "Rhamu",
+        "Rhamu-dimtu"
+      ]
+    },
+    {
+      "name": "Mandera South",
+      "wards": [
+        "Elwak North",
+        "Elwak South",
+        "Kutulo",
+        "Shimbir fatuma",
+        "Wargudud"
+      ]
+    },
+    {
+      "name": "Mandera West",
+      "wards": [
+        "Dandu",
+        "Gither",
+        "Lag sure",
+        "Takaba",
+        "Takaba South"
+      ]
+    }
+  ],
+  "10": [
+    {
+      "name": "Laisamis",
+      "wards": [
+        "Kargi/South horr",
+        "Korr/Ngurunit",
+        "Laisamis",
+        "Log logo",
+        "Loiyangalani"
+      ]
+    },
+    {
+      "name": "Moyale",
+      "wards": [
+        "Butiye",
+        "Golbo",
+        "Heilu-manyatta",
+        "Moyale Township",
+        "Obbu",
+        "Sololo",
+        "Uran"
+      ]
+    },
+    {
+      "name": "North Horr",
+      "wards": [
+        "Dukana",
+        "Illeret",
+        "Maikona",
+        "North horr",
+        "Turbi"
+      ]
+    },
+    {
+      "name": "Saku",
+      "wards": [
+        "Karare",
+        "Marsabit Central",
+        "Sagante/Jaldesa"
+      ]
+    }
+  ],
+  "11": [
+    {
+      "name": "Isiolo North",
+      "wards": [
+        "Bulla pesa",
+        "Burat",
+        "Chari",
+        "Cherab",
+        "Ngare mara",
+        "Oldonyiro",
+        "Wabera"
+      ]
+    },
+    {
+      "name": "Isiolo South",
+      "wards": [
+        "Garbatulla",
+        "Kinna",
+        "Sericho"
+      ]
+    }
+  ],
+  "12": [
+    {
+      "name": "Buuri",
+      "wards": [
+        "Kibirichia",
+        "Kiirua/Naari",
+        "Kisima",
+        "Ruiri/Rwarera",
+        "Timau"
+      ]
+    },
+    {
+      "name": "Central Imenti",
+      "wards": [
+        "Abothuguchi Central",
+        "Abothuguchi West",
+        "Kiagu",
+        "Mwanganthia"
+      ]
+    },
+    {
+      "name": "Igembe Central",
+      "wards": [
+        "Akirang'ondu",
+        "Athiru ruujine",
+        "Igembe East",
+        "Kangeta",
+        "Njia"
+      ]
+    },
+    {
+      "name": "Igembe North",
+      "wards": [
+        "Amwathi",
+        "Antuambui",
+        "Antubetwe kiongo",
+        "Naathu",
+        "Ntunene"
+      ]
+    },
+    {
+      "name": "Igembe South",
+      "wards": [
+        "Akachiu",
+        "Athiru gaiti",
+        "Kanuni",
+        "Kiegoi/Antubochiu",
+        "Maua"
+      ]
+    },
+    {
+      "name": "North Imenti",
+      "wards": [
+        "Municipality",
+        "Ntima East",
+        "Ntima West",
+        "Nyaki East",
+        "Nyaki West"
+      ]
+    },
+    {
+      "name": "South Imenti",
+      "wards": [
+        "Abogeta East",
+        "Abogeta West",
+        "Igoji East",
+        "Igoji West",
+        "Mitunguu",
+        "Nkuene"
+      ]
+    },
+    {
+      "name": "Tigania East",
+      "wards": [
+        "Karama",
+        "Kiguchwa",
+        "Mikinduri",
+        "Muthara",
+        "Thangatha"
+      ]
+    },
+    {
+      "name": "Tigania West",
+      "wards": [
+        "Akithii",
+        "Athwana",
+        "Kianjai",
+        "Mbeu",
+        "Nkomo"
+      ]
+    }
+  ],
+  "13": [
+    {
+      "name": "Chuka/Igambang'ombe",
+      "wards": [
+        "Igambang'ombe",
+        "Karingani",
+        "Magumoni",
+        "Mariani",
+        "Mugwe"
+      ]
+    },
+    {
+      "name": "Maara",
+      "wards": [
+        "Chogoria",
+        "Ganga",
+        "Mitheru",
+        "Muthambi",
+        "Mwimbi"
+      ]
+    },
+    {
+      "name": "Tharaka",
+      "wards": [
+        "Chiakariga",
+        "Gatunga",
+        "Marimanti",
+        "Mukothima",
+        "Nkondi"
+      ]
+    }
+  ],
+  "14": [
+    {
+      "name": "Manyatta",
+      "wards": [
+        "Gaturi South",
+        "Kirimari",
+        "Kithimu",
+        "Mbeti North",
+        "Nginda",
+        "Ruguru/Ngandori"
+      ]
+    },
+    {
+      "name": "Mbeere North",
+      "wards": [
+        "Evurore",
+        "Muminji",
+        "Nthawa"
+      ]
+    },
+    {
+      "name": "Mbeere South",
+      "wards": [
+        "Kiambere",
+        "Makima",
+        "Mavuria",
+        "Mbeti South",
+        "Mwea"
+      ]
+    },
+    {
+      "name": "Runyenjes",
+      "wards": [
+        "Central ward",
+        "Gaturi North",
+        "Kagaari North",
+        "Kagaari South",
+        "Kyeni North",
+        "Kyeni South"
+      ]
+    }
+  ],
+  "15": [
+    {
+      "name": "Kitui Central",
+      "wards": [
+        "Kyangwithya East",
+        "Kyangwithya West",
+        "Miambani",
+        "Mulango",
+        "Township"
+      ]
+    },
+    {
+      "name": "Kitui East",
+      "wards": [
+        "Chuluni",
+        "Endau/Malalani",
+        "Mutito/Kaliku",
+        "Nzambani",
+        "Voo/Kyamatu",
+        "Zombe/Mwitika"
+      ]
+    },
+    {
+      "name": "Kitui Rural",
+      "wards": [
+        "Kanyangi",
+        "Kisasi",
+        "Kwavonza/Yatta",
+        "Mbitini"
+      ]
+    },
+    {
+      "name": "Kitui South",
+      "wards": [
+        "Athi",
+        "Ikanga/Kyatune",
+        "Ikutha",
+        "Kanziko",
+        "Mutha",
+        "Mutomo"
+      ]
+    },
+    {
+      "name": "Kitui West",
+      "wards": [
+        "Kauwi",
+        "Kwa mutonga/Kithumula",
+        "Matinyani",
+        "Mutonguni"
+      ]
+    },
+    {
+      "name": "Mwingi Central",
+      "wards": [
+        "Central",
+        "Kivou",
+        "Mui",
+        "Nguni",
+        "Nuu",
+        "Waita"
+      ]
+    },
+    {
+      "name": "Mwingi North",
+      "wards": [
+        "Kyuso",
+        "Mumoni",
+        "Ngomeni",
+        "Tharaka",
+        "Tseikuru"
+      ]
+    },
+    {
+      "name": "Mwingi West",
+      "wards": [
+        "Kiomo/Kyethani",
+        "Kyome/Thaana",
+        "Migwani",
+        "Nguutani"
+      ]
+    }
+  ],
+  "16": [
+    {
+      "name": "Kangundo",
+      "wards": [
+        "Kangundo Central",
+        "Kangundo East",
+        "Kangundo North",
+        "Kangundo West"
+      ]
+    },
+    {
+      "name": "Kathiani",
+      "wards": [
+        "Kathiani Central",
+        "Lower kaewa/Kaani",
+        "Mitaboni",
+        "Upper kaewa/Iveti"
+      ]
+    },
+    {
+      "name": "Machakos Town",
+      "wards": [
+        "Kalama",
+        "Kola",
+        "Machakos Central",
+        "Mua",
+        "Mumbuni North",
+        "Mutituni",
+        "Muvuti/Kiima-kimwe"
+      ]
+    },
+    {
+      "name": "Masinga",
+      "wards": [
+        "Ekalakala",
+        "Kivaa",
+        "Masinga Central",
+        "Muthesya",
+        "Ndithini"
+      ]
+    },
+    {
+      "name": "Matungulu",
+      "wards": [
+        "Kyeleni",
+        "Matungulu East",
+        "Matungulu North",
+        "Matungulu West",
+        "Tala"
+      ]
+    },
+    {
+      "name": "Mavoko",
+      "wards": [
+        "Athi River",
+        "Kinanie",
+        "Muthwani",
+        "Syokimau/Mulolongo"
+      ]
+    },
+    {
+      "name": "Mwala",
+      "wards": [
+        "Kibauni",
+        "Makutano/Mwala",
+        "Masii",
+        "Mbiuni",
+        "Muthetheni",
+        "Wamunyu"
+      ]
+    },
+    {
+      "name": "Yatta",
+      "wards": [
+        "Ikombe",
+        "Katangi",
+        "Kithimani",
+        "Matuu",
+        "Ndalani"
+      ]
+    }
+  ],
+  "17": [
+    {
+      "name": "Kaiti",
+      "wards": [
+        "Ilima",
+        "Kee",
+        "Kilungu",
+        "Ukia"
+      ]
+    },
+    {
+      "name": "Kibwezi East",
+      "wards": [
+        "Ivingoni/Nzambani",
+        "Masongaleni",
+        "Mtito andei",
+        "Thange"
+      ]
+    },
+    {
+      "name": "Kibwezi West",
+      "wards": [
+        "Emali/Mulala",
+        "Kikumbulyu North",
+        "Kikumbulyu South",
+        "Makindu",
+        "Nguu/Masumba",
+        "Nguumo"
+      ]
+    },
+    {
+      "name": "Kilome",
+      "wards": [
+        "Kasikeu",
+        "Kiima kiu/Kalanzoni",
+        "Mukaa"
+      ]
+    },
+    {
+      "name": "Makueni",
+      "wards": [
+        "Kathonzweni",
+        "Kitise/Kithuki",
+        "Mavindini",
+        "Mbitini",
+        "Muvau/Kikuumini",
+        "Nzaui/Kilili/Kalamba",
+        "Wote"
+      ]
+    },
+    {
+      "name": "Mbooni",
+      "wards": [
+        "Kalawa",
+        "Kisau/Kiteta",
+        "Kithungo/Kitundu",
+        "Mbooni",
+        "Tulimani",
+        "Waia/Kako"
+      ]
+    }
+  ],
+  "18": [
+    {
+      "name": "Kinangop",
+      "wards": [
+        "Engineer",
+        "Gathara",
+        "Githabai",
+        "Magumu",
+        "Murungaru",
+        "Njabini/kiburu",
+        "North kinangop",
+        "Nyakio"
+      ]
+    },
+    {
+      "name": "Kipipiri",
+      "wards": [
+        "Geta",
+        "Githioro",
+        "Kipipiri",
+        "Wanjohi"
+      ]
+    },
+    {
+      "name": "Ndaragwa",
+      "wards": [
+        "Central",
+        "Kiriita",
+        "Leshau pondo",
+        "Shamata"
+      ]
+    },
+    {
+      "name": "Ol Jorok",
+      "wards": [
+        "Charagita",
+        "Gathanji",
+        "Gatimu",
+        "Weru"
+      ]
+    },
+    {
+      "name": "Ol Kalou",
+      "wards": [
+        "Kaimbaga",
+        "Kanjuiri ridge",
+        "Karau",
+        "Mirangine",
+        "Rurii"
+      ]
+    }
+  ],
+  "19": [
+    {
+      "name": "Kieni",
+      "wards": [
+        "Gakawa",
+        "Gatarakwa",
+        "Kabaru",
+        "Mugunda",
+        "Mweiga",
+        "Mwiyogo/Endarasha",
+        "Naromoru kiamathaga",
+        "Thegu River"
+      ]
+    },
+    {
+      "name": "Mathira",
+      "wards": [
+        "Iriaini",
+        "Karatina Town",
+        "Kirimukuyu",
+        "Konyu",
+        "Magutu",
+        "Ruguru"
+      ]
+    },
+    {
+      "name": "Mukurweini",
+      "wards": [
+        "Gikondi",
+        "Mukurwe-ini Central",
+        "Mukurwe-ini West",
+        "Rugi"
+      ]
+    },
+    {
+      "name": "Nyeri Town",
+      "wards": [
+        "Gatitu/Muruguru",
+        "Kamakwa/Mukaro",
+        "Kiganjo/Mathari",
+        "Ruring'u",
+        "Rware"
+      ]
+    },
+    {
+      "name": "Othaya",
+      "wards": [
+        "Chinga",
+        "Iria-ini",
+        "Karima",
+        "Mahiga"
+      ]
+    },
+    {
+      "name": "Tetu",
+      "wards": [
+        "Aguthi/Gaaki",
+        "Dedan kimanthi",
+        "Wamagana"
+      ]
+    }
+  ],
+  "20": [
+    {
+      "name": "Gichugu",
+      "wards": [
+        "Baragwi",
+        "Kabare",
+        "Karumandi",
+        "Ngariama",
+        "Njukiini"
+      ]
+    },
+    {
+      "name": "Kirinyaga Central",
+      "wards": [
+        "Inoi",
+        "Kanyeki-ini",
+        "Kerugoya",
+        "Mutira"
+      ]
+    },
+    {
+      "name": "Mwea",
+      "wards": [
+        "Gathigiriri",
+        "Kangai",
+        "Murinduko",
+        "Mutithi",
+        "Nyangati",
+        "Tebere",
+        "Thiba",
+        "Wamumu"
+      ]
+    },
+    {
+      "name": "Ndia",
+      "wards": [
+        "Kariti",
+        "Kiine",
+        "Mukure"
+      ]
+    }
+  ],
+  "21": [
+    {
+      "name": "Gatanga",
+      "wards": [
+        "Gatanga",
+        "Ithanga",
+        "Kakuzi/Mitubiri",
+        "Kariara",
+        "Kihumbu-ini",
+        "Mugumo-ini"
+      ]
+    },
+    {
+      "name": "Kandara",
+      "wards": [
+        "Gaichanjiru",
+        "Ithiru",
+        "Kagundu-ini",
+        "Muruka",
+        "Ng'araria",
+        "Ruchu"
+      ]
+    },
+    {
+      "name": "Kangema",
+      "wards": [
+        "Kanyenyaini",
+        "Muguru",
+        "Rwathia"
+      ]
+    },
+    {
+      "name": "Kigumo",
+      "wards": [
+        "Kahumbu",
+        "Kangari",
+        "Kigumo",
+        "Kinyona",
+        "Muthithi"
+      ]
+    },
+    {
+      "name": "Kiharu",
+      "wards": [
+        "Gaturi",
+        "Mbiri",
+        "Mugoiri",
+        "Murarandia",
+        "Township",
+        "Wangu"
+      ]
+    },
+    {
+      "name": "Maragwa",
+      "wards": [
+        "Ichagaki",
+        "Kamahuha",
+        "Kambiti",
+        "Kimorori/Wempa",
+        "Makuyu",
+        "Nginda"
+      ]
+    },
+    {
+      "name": "Mathioya",
+      "wards": [
+        "Gitugi",
+        "Kamacharia",
+        "Kiru"
+      ]
+    }
+  ],
+  "22": [
+    {
+      "name": "Gatundu North",
+      "wards": [
+        "Chania",
+        "Githobokoni",
+        "Gituamba",
+        "Mang'u"
+      ]
+    },
+    {
+      "name": "Gatundu South",
+      "wards": [
+        "Kiamwangi",
+        "Kiganjo",
+        "Ndarugu",
+        "Ngenda"
+      ]
+    },
+    {
+      "name": "Githunguri",
+      "wards": [
+        "Githiga",
+        "Githunguri",
+        "Ikinu",
+        "Komothai",
+        "Ngewa"
+      ]
+    },
+    {
+      "name": "Juja",
+      "wards": [
+        "Juja",
+        "Kalimoni",
+        "Murera",
+        "Theta",
+        "Witeithie"
+      ]
+    },
+    {
+      "name": "Kabete",
+      "wards": [
+        "Gitaru",
+        "Kabete",
+        "Muguga",
+        "Nyadhuna",
+        "Uthiru"
+      ]
+    },
+    {
+      "name": "Kiambaa",
+      "wards": [
+        "Cianda",
+        "Karuri",
+        "Kihara",
+        "Muchatha",
+        "Ndenderu"
+      ]
+    },
+    {
+      "name": "Kiambu",
+      "wards": [
+        "Ndumberi",
+        "Riabai",
+        "Ting'ang'a",
+        "Township"
+      ]
+    },
+    {
+      "name": "Kikuyu",
+      "wards": [
+        "Karai",
+        "Kikuyu",
+        "Kinoo",
+        "Nachu",
+        "Sigona"
+      ]
+    },
+    {
+      "name": "Lari",
+      "wards": [
+        "Kamburu",
+        "Kijabe",
+        "Kinale",
+        "Lari/Kirenga",
+        "Nyanduma"
+      ]
+    },
+    {
+      "name": "Limuru",
+      "wards": [
+        "Bibirioni",
+        "Limuru Central",
+        "Limuru East",
+        "Ndeiya",
+        "Ngecha tigoni"
+      ]
+    },
+    {
+      "name": "Ruiru",
+      "wards": [
+        "Biashara",
+        "Gatongora",
+        "Gitothua",
+        "Kahawa sukari",
+        "Kahawa wendani",
+        "Kiuu",
+        "Mwihoko",
+        "Mwiki"
+      ]
+    },
+    {
+      "name": "Thika Town",
+      "wards": [
+        "Gatuanyaga",
+        "Hospital",
+        "Kamenu",
+        "Ngoliba",
+        "Township"
+      ]
+    }
+  ],
+  "23": [
+    {
+      "name": "Loima",
+      "wards": [
+        "Kotaruk/Lobei",
+        "Loima",
+        "Lokiriama/Lorengippi",
+        "Turkwel"
+      ]
+    },
+    {
+      "name": "Turkana Central",
+      "wards": [
+        "Kalokol",
+        "Kanamkemer",
+        "Kang'atotha",
+        "Kerio delta",
+        "Lodwar Township"
+      ]
+    },
+    {
+      "name": "Turkana East",
+      "wards": [
+        "Kapedo/Napeitom",
+        "Katilia",
+        "Lokori/Kochodin"
+      ]
+    },
+    {
+      "name": "Turkana North",
+      "wards": [
+        "Kaaleng/Kaikor",
+        "Kaeris",
+        "Kibish",
+        "Lake zone",
+        "Lapur",
+        "Nakalale"
+      ]
+    },
+    {
+      "name": "Turkana South",
+      "wards": [
+        "Kalapata",
+        "Kaputir",
+        "Katilu",
+        "Lobokat",
+        "Lokichar"
+      ]
+    },
+    {
+      "name": "Turkana West",
+      "wards": [
+        "Kakuma",
+        "Kalobeyei",
+        "Letea",
+        "Lokichoggio",
+        "Lopur",
+        "Nanaam",
+        "Songot"
+      ]
+    }
+  ],
+  "24": [
+    {
+      "name": "Kacheliba",
+      "wards": [
+        "Alale",
+        "Kapckok",
+        "Kasei",
+        "Kiwawa",
+        "Kodich",
+        "Suam"
+      ]
+    },
+    {
+      "name": "Kapenguria",
+      "wards": [
+        "Endugh",
+        "Kapenguria",
+        "Mnagei",
+        "Riwo",
+        "Siyoi",
+        "Sook"
+      ]
+    },
+    {
+      "name": "Pokot South",
+      "wards": [
+        "Batei",
+        "Chepareria",
+        "Lelan",
+        "Tapach"
+      ]
+    },
+    {
+      "name": "Sigor",
+      "wards": [
+        "Lomut",
+        "Masool",
+        "Sekerr",
+        "Weiwei"
+      ]
+    }
+  ],
+  "25": [
+    {
+      "name": "Samburu East",
+      "wards": [
+        "Wamba East",
+        "Wamba North",
+        "Wamba West",
+        "Waso"
+      ]
+    },
+    {
+      "name": "Samburu North",
+      "wards": [
+        "Angata nanyokie",
+        "Baawa",
+        "El-barta",
+        "Nachola",
+        "Ndoto",
+        "Nyiro"
+      ]
+    },
+    {
+      "name": "Samburu West",
+      "wards": [
+        "Lodokejek",
+        "Loosuk",
+        "Maralal",
+        "Poro",
+        "Suguta marmar"
+      ]
+    }
+  ],
+  "26": [
+    {
+      "name": "Cherangany",
+      "wards": [
+        "Chepsiro/Kiptoror",
+        "Cherangany/Suwerwa",
+        "Kaplamai",
+        "Makutano",
+        "Motosiet",
+        "Sinyerere",
+        "Sitatunga"
+      ]
+    },
+    {
+      "name": "Endebess",
+      "wards": [
+        "Chepchoina",
+        "Endebess",
+        "Matumbei"
+      ]
+    },
+    {
+      "name": "Kiminini",
+      "wards": [
+        "Hospital",
+        "Kiminini",
+        "Nabiswa",
+        "Sikhendu",
+        "Sirende",
+        "Waitaluk"
+      ]
+    },
+    {
+      "name": "Kwanza",
+      "wards": [
+        "Bidii",
+        "Kapomboi",
+        "Keiyo",
+        "Kwanza"
+      ]
+    },
+    {
+      "name": "Saboti",
+      "wards": [
+        "Kinyoro",
+        "Machewa",
+        "Matisi",
+        "Saboti",
+        "Tuwani"
+      ]
+    }
+  ],
+  "27": [
+    {
+      "name": "Ainabkoi",
+      "wards": [
+        "Ainabkoi/Olare",
+        "Kapsoya",
+        "Kaptagat"
+      ]
+    },
+    {
+      "name": "Kapseret",
+      "wards": [
+        "Kipkenyo",
+        "Langas",
+        "Megun",
+        "Ngeria",
+        "Simat/Kapseret"
+      ]
+    },
+    {
+      "name": "Kesses",
+      "wards": [
+        "Cheptiret/Kipchamo",
+        "Racecourse",
+        "Tarakwa",
+        "Tulwet/Chuiyat"
+      ]
+    },
+    {
+      "name": "Moiben",
+      "wards": [
+        "Karuna/Meibeki",
+        "Kimumu",
+        "Moiben",
+        "Sergoit",
+        "Tembelio"
+      ]
+    },
+    {
+      "name": "Soy",
+      "wards": [
+        "Kapkures",
+        "Kipsomba",
+        "Kuinet/Kapsuswa",
+        "Moi's bridge",
+        "Segero/Barsombe",
+        "Soy",
+        "Ziwa"
+      ]
+    },
+    {
+      "name": "Turbo",
+      "wards": [
+        "Huruma",
+        "Kamagut",
+        "Kapsaos",
+        "Kiplombe",
+        "Ngenyilel",
+        "Tapsagoi"
+      ]
+    }
+  ],
+  "28": [
+    {
+      "name": "Keiyo North",
+      "wards": [
+        "Emsoo",
+        "Kamariny",
+        "Kapchemutwa",
+        "Tambach"
+      ]
+    },
+    {
+      "name": "Keiyo South",
+      "wards": [
+        "Chepkorio",
+        "Kabiemit",
+        "Kaptarakwa",
+        "Metkei",
+        "Soy North",
+        "Soy South"
+      ]
+    },
+    {
+      "name": "Marakwet East",
+      "wards": [
+        "Embobut/Embulot",
+        "Endo",
+        "Kapyego",
+        "Sambirir"
+      ]
+    },
+    {
+      "name": "Marakwet West",
+      "wards": [
+        "Arror",
+        "Cherang'any/Chebororwa",
+        "Kapsowar",
+        "Lelan",
+        "Moiben/Kuserwo",
+        "Sengwer"
+      ]
+    }
+  ],
+  "29": [
+    {
+      "name": "Aldai",
+      "wards": [
+        "Kabwareng",
+        "Kaptumo-kaboi",
+        "Kemeloi-maraba",
+        "Kobujoi",
+        "Koyo-ndurio",
+        "Terik"
+      ]
+    },
+    {
+      "name": "Chesumei",
+      "wards": [
+        "Chemundu/Kapng'etuny",
+        "Kaptel/Kamoiywo",
+        "Kiptuya",
+        "Kosirai",
+        "Lelmokwo/Ngechek"
+      ]
+    },
+    {
+      "name": "Emgwen",
+      "wards": [
+        "Chepkumia",
+        "Kapkangani",
+        "Kapsabet",
+        "Kilibwoni"
+      ]
+    },
+    {
+      "name": "Mosop",
+      "wards": [
+        "Chepterwai",
+        "Kabisaga",
+        "Kabiyet",
+        "Kipkaren",
+        "Kurgung/Surungai",
+        "Ndalat",
+        "Sangalo/Kebulonik"
+      ]
+    },
+    {
+      "name": "Nandi Hills",
+      "wards": [
+        "Chepkunyuk",
+        "Kapchorua",
+        "Nandi Hills",
+        "Ol'lessos"
+      ]
+    },
+    {
+      "name": "Tinderet",
+      "wards": [
+        "Chemelil/Chemase",
+        "Kapsimotwo",
+        "Songhor/Soba",
+        "Tindiret"
+      ]
+    }
+  ],
+  "30": [
+    {
+      "name": "Baringo Central",
+      "wards": [
+        "Ewalel chapchap",
+        "Kabarnet",
+        "Kapropita",
+        "Sacho",
+        "Tenges"
+      ]
+    },
+    {
+      "name": "Baringo North",
+      "wards": [
+        "Bartabwa",
+        "Barwessa",
+        "Kabartonjo",
+        "Saimo/Kipsaraman",
+        "Saimo/Soi"
+      ]
+    },
+    {
+      "name": "Baringo South",
+      "wards": [
+        "Ilchamus",
+        "Marigat",
+        "Mochongoi",
+        "Mukutani"
+      ]
+    },
+    {
+      "name": "Eldama Ravine",
+      "wards": [
+        "Koibatek",
+        "Lembus",
+        "Lembus kwen",
+        "Lembus/Perkerra",
+        "Mumberes/Maji mazuri",
+        "Ravine"
+      ]
+    },
+    {
+      "name": "Mogotio",
+      "wards": [
+        "Emining",
+        "Kisanana",
+        "Mogotio"
+      ]
+    },
+    {
+      "name": "Tiaty",
+      "wards": [
+        "Churo/Amaya",
+        "Kolowa",
+        "Loiyamorock",
+        "Ribkwo",
+        "Silale",
+        "Tangulbei/Korossi",
+        "Tirioko"
+      ]
+    }
+  ],
+  "31": [
+    {
+      "name": "Laikipia East",
+      "wards": [
+        "Nanyuki",
+        "Ngobit",
+        "Thingithu",
+        "Tigithi",
+        "Umande"
+      ]
+    },
+    {
+      "name": "Laikipia North",
+      "wards": [
+        "Mukogondo East",
+        "Mukogondo West",
+        "Segera",
+        "Sosian"
+      ]
+    },
+    {
+      "name": "Laikipia West",
+      "wards": [
+        "Igwamiti",
+        "Kinamba",
+        "Marmanet",
+        "Olmoran",
+        "Rumuruti Township",
+        "Salama"
+      ]
+    }
+  ],
+  "32": [
+    {
+      "name": "Bahati",
+      "wards": [
+        "Bahati",
+        "Dundori",
+        "Kabatini",
+        "Kiamaina",
+        "Lanet/Umoja"
+      ]
+    },
+    {
+      "name": "Gilgil",
+      "wards": [
+        "Elementaita",
+        "Gilgil",
+        "Malewa West",
+        "Mbaruk/Eburu",
+        "Murindati"
+      ]
+    },
+    {
+      "name": "Kuresoi North",
+      "wards": [
+        "Kamara",
+        "Kiptororo",
+        "Nyota",
+        "Sirikwa"
+      ]
+    },
+    {
+      "name": "Kuresoi South",
+      "wards": [
+        "Amalo",
+        "Keringet",
+        "Kiptagich",
+        "Tinet"
+      ]
+    },
+    {
+      "name": "Molo",
+      "wards": [
+        "Elburgon",
+        "Mariashoni",
+        "Molo",
+        "Turi"
+      ]
+    },
+    {
+      "name": "Naivasha",
+      "wards": [
+        "Biashara",
+        "Hells gate",
+        "Lakeview",
+        "Maai-mahiu",
+        "Maiella",
+        "Naivasha East",
+        "Olkaria",
+        "Viwandani"
+      ]
+    },
+    {
+      "name": "Nakuru Town East",
+      "wards": [
+        "Biashara",
+        "Flamingo",
+        "Kivumbini",
+        "Menengai",
+        "Nakuru East"
+      ]
+    },
+    {
+      "name": "Nakuru Town West",
+      "wards": [
+        "Barut",
+        "Kapkures",
+        "Kaptembwo",
+        "London",
+        "Rhoda",
+        "Shaabab"
+      ]
+    },
+    {
+      "name": "Njoro",
+      "wards": [
+        "Kihingo",
+        "Lare",
+        "Mauche",
+        "Maunarok",
+        "Nessuit",
+        "Njoro"
+      ]
+    },
+    {
+      "name": "Rongai",
+      "wards": [
+        "Menengai West",
+        "Mosop",
+        "Soin",
+        "Solai",
+        "Visoi"
+      ]
+    },
+    {
+      "name": "Subukia",
+      "wards": [
+        "Kabazi",
+        "Subukia",
+        "Waseges"
+      ]
+    }
+  ],
+  "33": [
+    {
+      "name": "Emurua Dikirr",
+      "wards": [
+        "Ilkerin",
+        "Kapsasian",
+        "Mogondo",
+        "Ololmasani"
+      ]
+    },
+    {
+      "name": "Kilgoris",
+      "wards": [
+        "Angata barikoi",
+        "Keyian",
+        "Kilgoris Central",
+        "Kimintet",
+        "Lolgorian",
+        "Shankoe"
+      ]
+    },
+    {
+      "name": "Narok East",
+      "wards": [
+        "Ildamat",
+        "Keekonyokie",
+        "Mosiro",
+        "Suswa"
+      ]
+    },
+    {
+      "name": "Narok North",
+      "wards": [
+        "Melili",
+        "Narok Town",
+        "Nkareta",
+        "Olokurto",
+        "Olorropil",
+        "Olpusimoru"
+      ]
+    },
+    {
+      "name": "Narok South",
+      "wards": [
+        "Loita",
+        "Majimoto/Naroosura",
+        "Melelo",
+        "Ololulung'a",
+        "Sagamian",
+        "Sogoo"
+      ]
+    },
+    {
+      "name": "Narok West",
+      "wards": [
+        "Ilmotiok",
+        "Mara",
+        "Naikarra",
+        "Siana"
+      ]
+    }
+  ],
+  "34": [
+    {
+      "name": "Kajiado Central",
+      "wards": [
+        "Dalalekutuk",
+        "Ildamat",
+        "Matapato North",
+        "Matapato South",
+        "Purko"
+      ]
+    },
+    {
+      "name": "Kajiado East",
+      "wards": [
+        "Imaroro",
+        "Kaputiei North",
+        "Kenyawa-poka",
+        "Kitengela",
+        "Oloosirkon/Sholinke"
+      ]
+    },
+    {
+      "name": "Kajiado North",
+      "wards": [
+        "Ngong",
+        "Nkaimurunya",
+        "Olkeri",
+        "Oloolua",
+        "Ongata rongai"
+      ]
+    },
+    {
+      "name": "Kajiado South",
+      "wards": [
+        "Entonet/Lenkisim",
+        "Kimana",
+        "Kuku",
+        "Mbirikani/Eselenkei",
+        "Rombo"
+      ]
+    },
+    {
+      "name": "Kajiado West",
+      "wards": [
+        "Ewuaso oonkidong'i",
+        "Iloodokilani",
+        "Keekonyokie",
+        "Magadi",
+        "Mosiro"
+      ]
+    }
+  ],
+  "35": [
+    {
+      "name": "Ainamoi",
+      "wards": [
+        "Ainamoi",
+        "Kapkugerwet",
+        "Kapsaos",
+        "Kapsoit",
+        "Kipchebor",
+        "Kipchimchim"
+      ]
+    },
+    {
+      "name": "Belgut",
+      "wards": [
+        "Chaik",
+        "Cheptororiet/Seretut",
+        "Kabianga",
+        "Kapsuser",
+        "Waldai"
+      ]
+    },
+    {
+      "name": "Bureti",
+      "wards": [
+        "Cheboin",
+        "Chemosot",
+        "Cheplanget",
+        "Kapkatet",
+        "Kisiara",
+        "Litein",
+        "Tebesonik"
+      ]
+    },
+    {
+      "name": "Kipkelion East",
+      "wards": [
+        "Chepseon",
+        "Kedowa/Kimugul",
+        "Londiani",
+        "Tendeno/Sorget"
+      ]
+    },
+    {
+      "name": "Kipkelion West",
+      "wards": [
+        "Chilchila",
+        "Kamasian",
+        "Kipkelion",
+        "Kunyak"
+      ]
+    },
+    {
+      "name": "Sigowet/Soin",
+      "wards": [
+        "Kaplelartet",
+        "Sigowet",
+        "Soin",
+        "Soliat"
+      ]
+    }
+  ],
+  "36": [
+    {
+      "name": "Bomet Central",
+      "wards": [
+        "Chesoen",
+        "Mutarakwa",
+        "Ndaraweta",
+        "Silibwet Township",
+        "Singorwet"
+      ]
+    },
+    {
+      "name": "Bomet East",
+      "wards": [
+        "Chemaner",
+        "Kembu",
+        "Kipreres",
+        "Longisa",
+        "Merigi"
+      ]
+    },
+    {
+      "name": "Chepalungu",
+      "wards": [
+        "Chebunyo",
+        "Kong'asis",
+        "Nyangores",
+        "Sigor",
+        "Siongiroi"
+      ]
+    },
+    {
+      "name": "Konoin",
+      "wards": [
+        "Boito",
+        "Chepchabas",
+        "Embomos",
+        "Kimulot",
+        "Mogogosiek"
+      ]
+    },
+    {
+      "name": "Sotik",
+      "wards": [
+        "Chemagel",
+        "Kapletundo",
+        "Kipsonoi",
+        "Ndanai/Abosi",
+        "Rongena/Manaret"
+      ]
+    }
+  ],
+  "37": [
+    {
+      "name": "Butere",
+      "wards": [
+        "Marama Central",
+        "Marama North",
+        "Marama South",
+        "Marama West",
+        "Marenyo - shianda"
+      ]
+    },
+    {
+      "name": "Ikolomani",
+      "wards": [
+        "Idakho Central",
+        "Idakho East",
+        "Idakho North",
+        "Idakho South"
+      ]
+    },
+    {
+      "name": "Khwisero",
+      "wards": [
+        "Kisa Central",
+        "Kisa East",
+        "Kisa North",
+        "Kisa West"
+      ]
+    },
+    {
+      "name": "Likuyani",
+      "wards": [
+        "Kongoni",
+        "Likuyani",
+        "Nzoia",
+        "Sango",
+        "Sinoko"
+      ]
+    },
+    {
+      "name": "Lugari",
+      "wards": [
+        "Chekalini",
+        "Chevaywa",
+        "Lugari",
+        "Lumakanda",
+        "Lwandeti",
+        "Mautuma"
+      ]
+    },
+    {
+      "name": "Lurambi",
+      "wards": [
+        "Butsotso Central",
+        "Butsotso East",
+        "Butsotso South",
+        "Mahiakalo",
+        "Sheywe",
+        "Shirere"
+      ]
+    },
+    {
+      "name": "Malava",
+      "wards": [
+        "Butali/Chegulo",
+        "Chemuche",
+        "East kabras",
+        "Manda-shivanga",
+        "Shirugu-mugai",
+        "South kabras",
+        "West kabras"
+      ]
+    },
+    {
+      "name": "Matungu",
+      "wards": [
+        "Khalaba",
+        "Kholera",
+        "Koyonzo",
+        "Mayoni",
+        "Namamali"
+      ]
+    },
+    {
+      "name": "Mumias East",
+      "wards": [
+        "East wanga",
+        "Isongo/Makunga/Malaha",
+        "Lubinu/Lusheya"
+      ]
+    },
+    {
+      "name": "Mumias West",
+      "wards": [
+        "Etenje",
+        "Mumias Central",
+        "Mumias North",
+        "Musanda"
+      ]
+    },
+    {
+      "name": "Navakholo",
+      "wards": [
+        "Bunyala Central",
+        "Bunyala East",
+        "Bunyala West",
+        "Ingostse-mathia",
+        "Shinoyi-shikomari-"
+      ]
+    },
+    {
+      "name": "Shinyalu",
+      "wards": [
+        "Isukha Central",
+        "Isukha East",
+        "Isukha North",
+        "Isukha South",
+        "Isukha West",
+        "Murhanda"
+      ]
+    }
+  ],
+  "38": [
+    {
+      "name": "Emuhaya",
+      "wards": [
+        "Central bunyore",
+        "North East bunyore",
+        "West bunyore"
+      ]
+    },
+    {
+      "name": "Hamisi",
+      "wards": [
+        "Banja",
+        "Gisambai",
+        "Jepkoyai",
+        "Muhudu",
+        "Shamakhokho",
+        "Shiru",
+        "Tambua"
+      ]
+    },
+    {
+      "name": "Luanda",
+      "wards": [
+        "Emabungo",
+        "Luanda South",
+        "Luanda Township",
+        "Mwibona",
+        "Wemilabi"
+      ]
+    },
+    {
+      "name": "Sabatia",
+      "wards": [
+        "Busali",
+        "Chavakali",
+        "Lyaduywa/Izava",
+        "North maragoli",
+        "West sabatia",
+        "Wodanga"
+      ]
+    },
+    {
+      "name": "Vihiga",
+      "wards": [
+        "Central maragoli",
+        "Lugaga-wamuluma",
+        "Mungoma",
+        "South maragoli"
+      ]
+    }
+  ],
+  "39": [
+    {
+      "name": "Bumula",
+      "wards": [
+        "Bumula",
+        "Kabula",
+        "Khasoko",
+        "Kimaeti",
+        "Siboti",
+        "South bukusu",
+        "West bukusu"
+      ]
+    },
+    {
+      "name": "Kabuchai",
+      "wards": [
+        "Bwake/Luuya",
+        "Kabuchai/Chwele",
+        "Mukuyuni",
+        "West nalondo"
+      ]
+    },
+    {
+      "name": "Kanduyi",
+      "wards": [
+        "Bukembe East",
+        "Bukembe West",
+        "East sang'alo",
+        "Khalaba",
+        "Marakaru/Tuuti",
+        "Musikoma",
+        "Sang'alo West",
+        "Township"
+      ]
+    },
+    {
+      "name": "Kimilili",
+      "wards": [
+        "Kamukuywa",
+        "Kibingei",
+        "Kimilili",
+        "Maeni"
+      ]
+    },
+    {
+      "name": "Mt. Elgon",
+      "wards": [
+        "Cheptais",
+        "Chepyuk",
+        "Chesikaki",
+        "Elgon",
+        "Kapkateny",
+        "Kaptama"
+      ]
+    },
+    {
+      "name": "Sirisia",
+      "wards": [
+        "Lwandanyi",
+        "Malakisi/South kulisiru",
+        "Namwela"
+      ]
+    },
+    {
+      "name": "Tongaren",
+      "wards": [
+        "Mbakalo",
+        "Milima",
+        "Naitiri/Kabuyefwe",
+        "Ndalu/Tabani",
+        "Soysambu/Mitua",
+        "Tongaren"
+      ]
+    },
+    {
+      "name": "Webuye East",
+      "wards": [
+        "Maraka",
+        "Mihuu",
+        "Ndivisi"
+      ]
+    },
+    {
+      "name": "Webuye West",
+      "wards": [
+        "Bokoli",
+        "Matulo",
+        "Misikhu",
+        "Sitikho"
+      ]
+    }
+  ],
+  "40": [
+    {
+      "name": "Budalangi",
+      "wards": [
+        "Bunyala Central",
+        "Bunyala North",
+        "Bunyala South",
+        "Bunyala West"
+      ]
+    },
+    {
+      "name": "Butula",
+      "wards": [
+        "Elugulu",
+        "Kingandole",
+        "Marachi Central",
+        "Marachi East",
+        "Marachi North",
+        "Marachi West"
+      ]
+    },
+    {
+      "name": "Funyula",
+      "wards": [
+        "Ageng'a nanguba",
+        "Bwiri",
+        "Namboboto nambuku",
+        "Nangina"
+      ]
+    },
+    {
+      "name": "Matayos",
+      "wards": [
+        "Bukhayo West",
+        "Burumba",
+        "Busibwabo",
+        "Matayos South",
+        "Mayenje"
+      ]
+    },
+    {
+      "name": "Nambale",
+      "wards": [
+        "Bukhayo Central",
+        "Bukhayo East",
+        "Bukhayo north/Waltsi",
+        "Nambale Township"
+      ]
+    },
+    {
+      "name": "Teso North",
+      "wards": [
+        "Ang'urai East",
+        "Ang'urai North",
+        "Ang'urai South",
+        "Malaba Central",
+        "Malaba North",
+        "Malaba South"
+      ]
+    },
+    {
+      "name": "Teso South",
+      "wards": [
+        "Amukura Central",
+        "Amukura East",
+        "Amukura West",
+        "Ang'orom",
+        "Chakol North",
+        "Chakol South"
+      ]
+    }
+  ],
+  "41": [
+    {
+      "name": "Alego Usonga",
+      "wards": [
+        "Central alego",
+        "North alego",
+        "Siaya Township",
+        "South East alego",
+        "Usonga",
+        "West alego"
+      ]
+    },
+    {
+      "name": "Bondo",
+      "wards": [
+        "Central sakwa",
+        "North sakwa",
+        "South sakwa",
+        "West sakwa",
+        "West yimbo",
+        "Yimbo East"
+      ]
+    },
+    {
+      "name": "Gem",
+      "wards": [
+        "Central gem",
+        "East gem",
+        "North gem",
+        "South gem",
+        "West gem",
+        "Yala Township"
+      ]
+    },
+    {
+      "name": "Rarieda",
+      "wards": [
+        "East asembo",
+        "North uyoma",
+        "South uyoma",
+        "West asembo",
+        "West uyoma"
+      ]
+    },
+    {
+      "name": "Ugenya",
+      "wards": [
+        "East ugenya",
+        "North ugenya",
+        "Ukwala",
+        "West ugenya"
+      ]
+    },
+    {
+      "name": "Ugunja",
+      "wards": [
+        "Sidindi",
+        "Sigomere",
+        "Ugunja"
+      ]
+    }
+  ],
+  "42": [
+    {
+      "name": "Kisumu Central",
+      "wards": [
+        "Kondele",
+        "Market milimani",
+        "Migosi",
+        "Nyalenda B",
+        "Railways",
+        "Shaurimoyo kaloleni"
+      ]
+    },
+    {
+      "name": "Kisumu East",
+      "wards": [
+        "Kajulu",
+        "Kolwa Central",
+        "Kolwa East",
+        "Manyatta 'b'",
+        "Nyalenda 'a'"
+      ]
+    },
+    {
+      "name": "Kisumu West",
+      "wards": [
+        "Central kisumu",
+        "Kisumu North",
+        "North West kisumu",
+        "South West kisumu",
+        "West kisumu"
+      ]
+    },
+    {
+      "name": "Muhoroni",
+      "wards": [
+        "Chemelil",
+        "Masogo/Nyang'oma",
+        "Miwani",
+        "Muhoroni/Koru",
+        "Ombeyi"
+      ]
+    },
+    {
+      "name": "Nyakach",
+      "wards": [
+        "Central nyakach",
+        "North nyakach",
+        "South East nyakach",
+        "South West nyakach",
+        "West nyakach"
+      ]
+    },
+    {
+      "name": "Nyando",
+      "wards": [
+        "Ahero",
+        "Awasi/Onjiko",
+        "East kano/Wawidhi",
+        "Kabonyo/Kanyagwal",
+        "Kobura"
+      ]
+    },
+    {
+      "name": "Seme",
+      "wards": [
+        "Central seme",
+        "East seme",
+        "North seme",
+        "West seme"
+      ]
+    }
+  ],
+  "43": [
+    {
+      "name": "Homa Bay Town",
+      "wards": [
+        "Homa Bay arujo",
+        "Homa Bay Central",
+        "Homa Bay East",
+        "Homa Bay West"
+      ]
+    },
+    {
+      "name": "Kabondo Kasipul",
+      "wards": [
+        "Kabondo East",
+        "Kabondo West",
+        "Kojwach",
+        "Kokwanyo/Kakelo"
+      ]
+    },
+    {
+      "name": "Karachuonyo",
+      "wards": [
+        "Central",
+        "Kanyaluo",
+        "Kendu Bay Town",
+        "Kibiri",
+        "North karachuonyo",
+        "Wangchieng",
+        "West karachuonyo"
+      ]
+    },
+    {
+      "name": "Kasipul",
+      "wards": [
+        "Central kasipul",
+        "East kamagak",
+        "South kasipul",
+        "West kamagak",
+        "West kasipul"
+      ]
+    },
+    {
+      "name": "Mbita",
+      "wards": [
+        "Gembe",
+        "Kasgunga",
+        "Lambwe",
+        "Mfangano Island",
+        "Rusinga Island"
+      ]
+    },
+    {
+      "name": "Ndhiwa",
+      "wards": [
+        "Kabuoch south/Pala",
+        "Kanyadoto",
+        "Kanyamwa kologi",
+        "Kanyamwa kosewe",
+        "Kanyikela",
+        "Kwabwai",
+        "North kabuoch"
+      ]
+    },
+    {
+      "name": "Rangwe",
+      "wards": [
+        "East gem",
+        "Kagan",
+        "Kochia",
+        "West gem"
+      ]
+    },
+    {
+      "name": "Suba",
+      "wards": [
+        "Gwassi North",
+        "Gwassi South",
+        "Kaksingri West",
+        "Ruma kaksingri East"
+      ]
+    }
+  ],
+  "44": [
+    {
+      "name": "Awendo",
+      "wards": [
+        "Central sakwa",
+        "North sakwa",
+        "South sakwa",
+        "West sakwa"
+      ]
+    },
+    {
+      "name": "Kuria East",
+      "wards": [
+        "Gokeharaka/Getambwega",
+        "Ntimaru East",
+        "Ntimaru West",
+        "Nyabasi East",
+        "Nyabasi West"
+      ]
+    },
+    {
+      "name": "Kuria West",
+      "wards": [
+        "Bukira centrl/Ikerege",
+        "Bukira East",
+        "Isibania",
+        "Makerero",
+        "Masaba",
+        "Nyamosense/Komosoko",
+        "Tagare"
+      ]
+    },
+    {
+      "name": "Nyatike",
+      "wards": [
+        "Got kachola",
+        "Kachien'g",
+        "Kaler",
+        "Kanyasa",
+        "Macalder/Kanyarwanda",
+        "Muhuru",
+        "North kadem"
+      ]
+    },
+    {
+      "name": "Rongo",
+      "wards": [
+        "Central kamagambo",
+        "East kamagambo",
+        "North kamagambo",
+        "South kamagambo"
+      ]
+    },
+    {
+      "name": "Suna East",
+      "wards": [
+        "God jope",
+        "Kakrao",
+        "Kwa",
+        "Suna Central"
+      ]
+    },
+    {
+      "name": "Suna West",
+      "wards": [
+        "Ragana-oruba",
+        "Wasimbete",
+        "Wasweta II",
+        "Wiga"
+      ]
+    },
+    {
+      "name": "Uriri",
+      "wards": [
+        "Central kanyamkago",
+        "East kanyamkago",
+        "North kanyamkago",
+        "South kanyamkago",
+        "West kanyamkago"
+      ]
+    }
+  ],
+  "45": [
+    {
+      "name": "Bobasi",
+      "wards": [
+        "Bobasi bogetaorio",
+        "Bobasi boitangare",
+        "Bobasi Central",
+        "Bobasi chache",
+        "Masige East",
+        "Masige West",
+        "Nyacheki",
+        "Sameta/Mokwerero"
+      ]
+    },
+    {
+      "name": "Bomachoge Borabu",
+      "wards": [
+        "Bokimonge",
+        "Bombaba borabu",
+        "Boochi borabu",
+        "Magenche"
+      ]
+    },
+    {
+      "name": "Bomachoge Chache",
+      "wards": [
+        "Boochi/Tendere",
+        "Bosoti/Sengera",
+        "Majoge"
+      ]
+    },
+    {
+      "name": "Bonchari",
+      "wards": [
+        "Bogiakumu",
+        "Bomariba",
+        "Bomorenda",
+        "Riana"
+      ]
+    },
+    {
+      "name": "Kitutu Chache North",
+      "wards": [
+        "Kegogi",
+        "Marani",
+        "Monyerero",
+        "Sensi"
+      ]
+    },
+    {
+      "name": "Kitutu Chache South",
+      "wards": [
+        "Bogeka",
+        "Bogusero",
+        "Kitutu Central",
+        "Nyakoe",
+        "Nyatieko"
+      ]
+    },
+    {
+      "name": "Nyaribari Chache",
+      "wards": [
+        "Birongo",
+        "Bobaracho",
+        "Ibeno",
+        "Keumbu",
+        "Kiogoro",
+        "Kisii Central"
+      ]
+    },
+    {
+      "name": "Nyaribari Masaba",
+      "wards": [
+        "Gesusu",
+        "Ichuni",
+        "Kiamokama",
+        "Masimba",
+        "Nyamasibi"
+      ]
+    },
+    {
+      "name": "South Mugirango",
+      "wards": [
+        "Bogetenga",
+        "Boikang'a",
+        "Borabu/Chitago",
+        "Getenga",
+        "Moticho",
+        "Tabaka"
+      ]
+    }
+  ],
+  "46": [
+    {
+      "name": "Borabu",
+      "wards": [
+        "Esise",
+        "Kiabonyoru",
+        "Mekenene",
+        "Nyansiongo"
+      ]
+    },
+    {
+      "name": "Kitutu Masaba",
+      "wards": [
+        "Gachuba",
+        "Gesima",
+        "Kemera",
+        "Magombo",
+        "Manga",
+        "Rigoma"
+      ]
+    },
+    {
+      "name": "North Mugirango",
+      "wards": [
+        "Bokeira",
+        "Bomwagamo",
+        "Ekerenyo",
+        "Itibo",
+        "Magwagwa"
+      ]
+    },
+    {
+      "name": "West Mugirango",
+      "wards": [
+        "Bogichora",
+        "Bonyamatuta",
+        "Bosamaro",
+        "Nyamaiya",
+        "Township"
+      ]
+    }
+  ],
+  "47": [
+    {
+      "name": "Dagoretti North",
+      "wards": [
+        "Gatina",
+        "Kabiro",
+        "Kawangware",
+        "Kileleshwa",
+        "Kilimani"
+      ]
+    },
+    {
+      "name": "Dagoretti South",
+      "wards": [
+        "Mutuini",
+        "Ngando",
+        "Riruta",
+        "Uthiru/Ruthimitu",
+        "Waithaka"
+      ]
+    },
+    {
+      "name": "Embakasi Central",
+      "wards": [
+        "Kayole Central",
+        "Kayole North",
+        "Kayole South",
+        "Komarock",
+        "Matopeni"
+      ]
+    },
+    {
+      "name": "Embakasi East",
+      "wards": [
+        "Embakasi",
+        "Lower savannah",
+        "Mihango",
+        "Upper savannah",
+        "Utawala"
+      ]
+    },
+    {
+      "name": "Embakasi North",
+      "wards": [
+        "Dandora Area I",
+        "Dandora Area II",
+        "Dandora Area III",
+        "Dandora Area IV",
+        "Kariobangi North"
+      ]
+    },
+    {
+      "name": "Embakasi South",
+      "wards": [
+        "Imara daima",
+        "Kwa njenga",
+        "Kwa reuben",
+        "Kware",
+        "Pipeline"
+      ]
+    },
+    {
+      "name": "Embakasi West",
+      "wards": [
+        "Kariobangi South",
+        "Mowlem",
+        "Umoja I",
+        "Umoja II"
+      ]
+    },
+    {
+      "name": "Kamukunji",
+      "wards": [
+        "Airbase",
+        "California",
+        "Eastleigh North",
+        "Eastleigh South",
+        "Pumwani"
+      ]
+    },
+    {
+      "name": "Kasarani",
+      "wards": [
+        "Claycity",
+        "Kasarani",
+        "Mwiki",
+        "Njiru",
+        "Ruai"
+      ]
+    },
+    {
+      "name": "Kibra",
+      "wards": [
+        "Laini saba",
+        "Lindi",
+        "Makina",
+        "Sarangombe",
+        "Woodley/Kenyatta golf"
+      ]
+    },
+    {
+      "name": "Langata",
+      "wards": [
+        "Karen",
+        "Mugumo-ini",
+        "Nairobi West",
+        "Nyayo Highrise",
+        "South-c"
+      ]
+    },
+    {
+      "name": "Makadara",
+      "wards": [
+        "Harambee",
+        "Makongeni",
+        "Maringo/Hamza",
+        "Viwandani"
+      ]
+    },
+    {
+      "name": "Mathare",
+      "wards": [
+        "Hospital",
+        "Huruma",
+        "Kiamaiko",
+        "Mabatini",
+        "Mlango kubwa",
+        "Ngei"
+      ]
+    },
+    {
+      "name": "Roysambu",
+      "wards": [
+        "Githurai",
+        "Kahawa",
+        "Kahawa West",
+        "Roysambu",
+        "Zimmerman"
+      ]
+    },
+    {
+      "name": "Ruaraka",
+      "wards": [
+        "Baba dogo",
+        "Korogocho",
+        "Lucky summer",
+        "Mathare North",
+        "Utalii"
+      ]
+    },
+    {
+      "name": "Starehe",
+      "wards": [
+        "Landimawe",
+        "Nairobi Central",
+        "Nairobi South",
+        "Ngara",
+        "Pangani",
+        "Ziwani/Kariokor"
+      ]
+    },
+    {
+      "name": "Westlands",
+      "wards": [
+        "Kangemi",
+        "Karura",
+        "Kitisuru",
+        "Mountain view",
+        "Parklands/Highridge"
+      ]
+    }
+  ]
+}

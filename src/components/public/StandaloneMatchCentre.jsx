@@ -9,7 +9,7 @@ export function TeamFormation({ team }) {
   if (!team) return <p>Team unavailable.</p>;
   return (
     <section className="space-y-3 rounded-lg border p-4">
-      <h2 className="text-lg font-semibold">{team.name} · {team.formation}</h2>
+      <h2 className="flex items-center gap-2 text-lg font-semibold">{team.logoUrl && <Image src={team.logoUrl} alt="" width={40} height={40} className="h-10 w-10 object-contain" />}{team.name} · {team.formation}</h2>
       <p className="text-sm text-muted-foreground">Coach: {team.coach} · Assistant: {team.assistant}</p>
       <div className="space-y-4 rounded-lg bg-emerald-900 p-4 text-white">
         {team.lineup.map((row, rowIndex) => (

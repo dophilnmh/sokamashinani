@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import StandaloneTeam from "@/app/models/StandaloneTeam";
+import StandaloneFormation from "@/app/models/StandaloneFormation";
 import connect from "@/app/utils/db";
 import { apiErrorResponse, readJson } from "@/app/lib/api";
 import { requireRole } from "@/app/lib/authz";
@@ -11,8 +12,12 @@ export async function GET() {
   try {
     await requireRole(USER_ROLES.SYSTEM_OWNER);
     await connect();
-    const teams = await StandaloneTeam.find({ deletedAt: null }).sort({ teamName: 1 }).lean();
-    return NextResponse.json({ teams });
+    const [teams, savedFormations] = await Promise.all([
+      StandaloneTeam.find({ deletedAt: null }).sort({ teamName: 1 }).lean(),
+      StandaloneFormation.find().sort({ formation: 1 }).lean(),
+    ]);
+    const formations = [...new Set(["4-3-3", ...savedFormations.map((item) => item.formation), ...teams.map((team) => team.formation)])].sort();
+    return NextResponse.json({ teams, formations });
   } catch (error) {
     return apiErrorResponse(error);
   }
@@ -23,6 +28,7 @@ export async function POST(request) {
     const actor = await requireRole(USER_ROLES.SYSTEM_OWNER);
     const teamData = parseTeamInput(await readJson(request));
     await connect();
+    await StandaloneFormation.updateOne({ formation: teamData.formation }, { $setOnInsert: { formation: teamData.formation } }, { upsert: true });
     const team = await StandaloneTeam.create({
       ...teamData,
       createdBy: actor._id,

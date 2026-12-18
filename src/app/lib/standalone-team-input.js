@@ -2,6 +2,9 @@ import { ApiError } from "@/app/lib/api";
 import { isValidObjectId } from "@/app/lib/authz";
 import { formationRows, requiredText } from "@/app/lib/standalone-matches.mjs";
 import { validateLocation } from "@/app/lib/standalone-location";
+import { validateWard } from "@/app/lib/standalone-wards.mjs";
+import counties from "@/lib/kenyan_counties.json";
+import wardsByCounty from "@/lib/kenyan_wards.json";
 
 export function parseTeamInput(body, existingPlayers = []) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -29,6 +32,7 @@ export function parseTeamInput(body, existingPlayers = []) {
   return {
     teamName: requiredText(body.teamName, "Team name", 120),
     ...validateLocation(body.county, body.subCounty),
+    ...validateWard(wardsByCounty, counties.find((item) => item.name === body.county)?.code, body.constituency, body.ward),
     coach: requiredText(body.coach, "Coach", 120),
     assistant: requiredText(body.assistant, "Assistant coach", 120),
     formation,

@@ -81,8 +81,8 @@ export async function GET(request) {
             }
       : standaloneViewFilter(view, now);
     const standaloneMatches = await StandaloneMatch.find(standaloneFilter)
-      .populate("homeTeamId", "teamName")
-      .populate("awayTeamId", "teamName")
+      .populate("homeTeamId", "teamName logoUrl")
+      .populate("awayTeamId", "teamName logoUrl")
       .select("homeTeamId awayTeamId county kickoffAt homeScore awayScore completedAt halfMinutes breakMinutes firstHalfAdded secondHalfAdded")
       .sort(view === "previous" ? { kickoffAt: -1 } : { kickoffAt: 1 })
       .limit(view === "today" || view === "previous" ? 0 : 100)

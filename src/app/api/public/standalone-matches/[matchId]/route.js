@@ -10,6 +10,7 @@ function publicTeam(team) {
   if (!team) return null;
   return {
     name: team.teamName,
+    logoUrl: team.logoUrl,
     coach: team.coach,
     assistant: team.assistant,
     formation: team.formation,
@@ -24,8 +25,8 @@ export async function GET(_request, { params }) {
     if (!isValidObjectId(matchId)) throw new ApiError(404, "Match not found.");
     await connect();
     const match = await StandaloneMatch.findById(matchId)
-      .populate("homeTeamId", "teamName coach assistant formation players")
-      .populate("awayTeamId", "teamName coach assistant formation players")
+      .populate("homeTeamId", "teamName logoUrl coach assistant formation players")
+      .populate("awayTeamId", "teamName logoUrl coach assistant formation players")
       .lean();
     if (!match) throw new ApiError(404, "Match not found.");
     return NextResponse.json({

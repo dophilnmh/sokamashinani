@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { formatElapsedClock } from "@/app/lib/match-clock.mjs";
@@ -83,7 +84,7 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
     >
       <div className="flex min-w-0 items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/75">
-          {initials(match.homeTeamId?.teamName)}
+          {match.kind === "standalone" && match.homeTeamId?.logoUrl ? <Image src={match.homeTeamId.logoUrl} alt="" width={36} height={36} className="h-9 w-9 object-contain" /> : initials(match.homeTeamId?.teamName)}
         </span>
         <span className="truncate text-sm font-semibold text-white">
           {match.homeTeamId?.teamName || "Home team"}
@@ -121,7 +122,7 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
           {match.awayTeamId?.teamName || "Away team"}
         </span>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/75">
-          {initials(match.awayTeamId?.teamName)}
+          {match.kind === "standalone" && match.awayTeamId?.logoUrl ? <Image src={match.awayTeamId.logoUrl} alt="" width={36} height={36} className="h-9 w-9 object-contain" /> : initials(match.awayTeamId?.teamName)}
         </span>
       </div>
       <ChevronDown aria-hidden="true" className={`size-4 text-white/55 transition-transform ${expanded ? "rotate-180" : ""}`} />

@@ -21,6 +21,7 @@ export async function PATCH(request, { params }) {
       }
       updates.role = body.role;
       updates.requestedRole = null;
+      updates.permissionOverrides = null;
     }
 
     if (body.accountStatus !== undefined) {
@@ -36,7 +37,7 @@ export async function PATCH(request, { params }) {
 
     await connect();
     const target = await User.findById(userId).select(
-      "role accountStatus emailVerifiedAt name email"
+      "role permissionOverrides accountStatus emailVerifiedAt name email"
     );
     if (!target) throw new ApiError(404, "User not found.");
     if (target.role === USER_ROLES.SYSTEM_OWNER) {
@@ -74,6 +75,8 @@ export async function PATCH(request, { params }) {
         name: target.name,
         email: target.email,
         role: target.role,
+        permissionOverrides: target.permissionOverrides,
+        requestedRole: target.requestedRole,
         accountStatus: target.accountStatus,
       },
     });

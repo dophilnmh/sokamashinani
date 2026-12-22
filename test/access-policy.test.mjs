@@ -44,6 +44,31 @@ test("non-owner permissions must be explicitly granted", () => {
   );
 });
 
+test("user permission overrides replace role defaults while system owners stay unrestricted", () => {
+  assert.equal(
+    roleHasPermission(
+      USER_ROLES.TEAM_MANAGER,
+      "users:manage",
+      ["organizations:read"],
+      ["users:manage"]
+    ),
+    true
+  );
+  assert.equal(
+    roleHasPermission(
+      USER_ROLES.TEAM_MANAGER,
+      "organizations:read",
+      ["organizations:read"],
+      ["users:manage"]
+    ),
+    false
+  );
+  assert.equal(
+    roleHasPermission(USER_ROLES.SYSTEM_OWNER, "users:manage", [], []),
+    true
+  );
+});
+
 test("organization access is limited to the owner or an assigned member", () => {
   assert.equal(
     canAccessOrganization({

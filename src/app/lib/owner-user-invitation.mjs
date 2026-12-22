@@ -1,6 +1,12 @@
 import { USER_ROLES } from "./roles.js";
 
 const INVITATION_ASSIGNMENTS = {
+  [USER_ROLES.SYSTEM_OWNER]: {
+    accountRole: USER_ROLES.SYSTEM_OWNER,
+    requestedRole: null,
+    organizationRole: null,
+    requiresOrganization: false,
+  },
   [USER_ROLES.TOURNAMENT_ORGANIZER]: {
     accountRole: USER_ROLES.TOURNAMENT_ORGANIZER,
     requestedRole: null,

@@ -8,7 +8,7 @@ import User from "@/app/models/User";
 import connect from "@/app/utils/db";
 import { ApiError, apiErrorResponse, readJson } from "@/app/lib/api";
 import { isValidObjectId, requireRole } from "@/app/lib/authz";
-import { USER_ROLES } from "@/app/lib/roles";
+import { ALL_PERMISSIONS, USER_ROLES } from "@/app/lib/roles";
 import { accountUrl, assertEmailConfigured, escapeHtml, sendEmail } from "@/app/lib/email";
 import { createOpaqueToken } from "@/app/lib/tokens";
 import { resolveOwnerUserInvitation } from "@/app/lib/owner-user-invitation.mjs";
@@ -19,7 +19,7 @@ export async function GET() {
     await requireRole(USER_ROLES.SYSTEM_OWNER);
     await connect();
     const users = await User.find()
-      .select("name email role requestedRole accountStatus emailVerifiedAt registeredByAdmin createdAt lastLoginAt")
+      .select("name email role permissionOverrides requestedRole accountStatus emailVerifiedAt registeredByAdmin createdAt lastLoginAt")
       .sort({ createdAt: -1 })
       .limit(500)
       .lean();
@@ -46,7 +46,14 @@ export async function POST(request) {
     if (!name || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       throw new ApiError(400, "Provide a valid name and email address.");
     }
-    if (!assignment) throw new ApiError(400, "Choose a supported non-owner account role.");
+    if (!assignment) throw new ApiError(400, "Choose a supported account role.");
+    if (
+      body.permissionOverrides !== undefined &&
+      (!Array.isArray(body.permissionOverrides) ||
+        body.permissionOverrides.some((permission) => !ALL_PERMISSIONS.includes(permission)))
+    ) {
+      throw new ApiError(400, "Choose only supported account permissions.");
+    }
     if (
       assignment.requiresOrganization &&
       !isValidObjectId(body.organizationId)
@@ -81,6 +88,10 @@ export async function POST(request) {
       email,
       password: await bcrypt.hash(randomBytes(48).toString("base64url"), 12),
       role: assignment.accountRole,
+      permissionOverrides:
+        assignment.accountRole === USER_ROLES.SYSTEM_OWNER
+          ? null
+          : body.permissionOverrides ?? null,
       requestedRole: assignment.requestedRole,
       accountStatus: "pending_verification",
       registeredByAdmin: true,
@@ -128,6 +139,7 @@ export async function POST(request) {
       resourceId: account._id,
       metadata: {
         role: assignment.accountRole,
+        permissionOverrides: account.permissionOverrides,
         requestedRole: assignment.requestedRole,
         organizationId: organization?._id || null,
       },
@@ -141,6 +153,7 @@ export async function POST(request) {
           name: account.name,
           email: account.email,
           role: account.role,
+          permissionOverrides: account.permissionOverrides,
           requestedRole: account.requestedRole,
           accountStatus: account.accountStatus,
           emailVerifiedAt: account.emailVerifiedAt,

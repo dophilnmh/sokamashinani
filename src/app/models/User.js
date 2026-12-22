@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { USER_ROLES } from "@/app/lib/roles";
+import { ALL_PERMISSIONS, USER_ROLES } from "@/app/lib/roles";
 
 const { Schema } = mongoose;
 
@@ -30,6 +30,10 @@ const userSchema = new Schema(
       enum: Object.values(USER_ROLES),
       default: USER_ROLES.PUBLIC_VISITOR,
       index: true,
+    },
+    permissionOverrides: {
+      type: [{ type: String, enum: ALL_PERMISSIONS }],
+      default: null,
     },
     requestedRole: {
       type: String,

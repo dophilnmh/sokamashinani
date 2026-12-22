@@ -29,7 +29,12 @@ test("organization-bound staff receive the matching membership role", () => {
   );
 });
 
-test("system owner cannot be created through the staff invitation flow", () => {
-  assert.equal(resolveOwnerUserInvitation("system_owner"), null);
-  assert.ok(!getOwnerCreatableRoles().includes("system_owner"));
+test("system owner can be created through the staff invitation flow", () => {
+  assert.deepEqual(resolveOwnerUserInvitation("system_owner"), {
+    accountRole: "system_owner",
+    requestedRole: null,
+    organizationRole: null,
+    requiresOrganization: false,
+  });
+  assert.ok(getOwnerCreatableRoles().includes("system_owner"));
 });

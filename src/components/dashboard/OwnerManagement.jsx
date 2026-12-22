@@ -1,15 +1,52 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ALL_PERMISSIONS, ROLE_DEFINITIONS } from "@/app/lib/roles";
 
 const roleLabels = {
-  system_owner: "System Owner",
+  system_owner: "System Owner (Superadmin)",
   tournament_organizer: "Tournament Organizer",
   team_manager: "Team Manager",
   match_official: "Match Official",
   sports_media: "Sports Media/Broadcaster",
   public_visitor: "Public Visitor",
 };
+
+const roleDescription = {
+  system_owner: "Full platform access, including all users, roles, settings, organizations, tournaments, teams, matches, media, payments, and audit logs.",
+  tournament_organizer: "Can create and manage organizations and tournaments. Organization membership grants manager access.",
+  team_manager: "Can view organizations and tournaments and manage teams; an organizer must assign this account to a team.",
+  match_official: "Can view organizations and tournaments and manage matches; an organization membership is required.",
+  sports_media: "Starts as a public account that can apply for broadcaster access. Streaming still requires application approval and tournament authorization.",
+  public_visitor: "Can apply for media access and view public media; no elevated tournament permissions.",
+};
+
+const permissionResourceLabels = {
+  users: "Users",
+  roles: "Roles",
+  settings: "Platform settings",
+  audit: "Audit logs",
+  packages: "Hosting packages",
+  payments: "Payments",
+  organizations: "Organizations",
+  tournaments: "Tournaments",
+  teams: "Teams",
+  matches: "Matches",
+  media: "Media and broadcasting",
+};
+
+const permissionActionLabels = {
+  read: "View",
+  create: "Create",
+  manage: "Manage",
+  approve: "Approve",
+  apply: "Apply",
+};
+
+function formatPermission(permission) {
+  const [resource, action] = permission.split(":");
+  return `${permissionResourceLabels[resource] || resource} — ${permissionActionLabels[action] || action}`;
+}
 
 async function requestJson(path, options) {
   const response = await fetch(path, {
@@ -43,6 +80,12 @@ export function OwnerUsers() {
   const [busyId, setBusyId] = useState("");
   const [organizations, setOrganizations] = useState([]);
   const [role, setRole] = useState("tournament_organizer");
+  const [roleDefinitions, setRoleDefinitions] = useState(ROLE_DEFINITIONS);
+  const [permissions, setPermissions] = useState(ALL_PERMISSIONS);
+  const [permissionOverrides, setPermissionOverrides] = useState(
+    () => ROLE_DEFINITIONS.find((item) => item.key === "tournament_organizer")?.permissions || []
+  );
+  const [permissionsTouched, setPermissionsTouched] = useState(false);
   const [organizationId, setOrganizationId] = useState("");
   const [creating, setCreating] = useState(false);
   const [message, setMessage] = useState("");
@@ -52,6 +95,25 @@ export function OwnerUsers() {
       .then((result) => setOrganizations(result.organizations))
       .catch((requestError) => setError(requestError.message));
   }, [setError]);
+
+  useEffect(() => {
+    requestJson("/api/owner/roles")
+      .then((result) => {
+        setRoleDefinitions(result.roles);
+        setPermissions(result.permissions);
+      })
+      .catch((requestError) => setError(requestError.message));
+  }, [setError]);
+
+  useEffect(() => {
+    if (!permissionsTouched) {
+      const permissionRole = role === "sports_media" ? "public_visitor" : role;
+      const selectedRole = roleDefinitions.find((item) => item.key === permissionRole);
+      setPermissionOverrides(
+        role === "system_owner" ? [...permissions] : [...(selectedRole?.permissions || [])]
+      );
+    }
+  }, [permissionsTouched, permissions, role, roleDefinitions]);
 
   async function updateUser(userId, updates) {
     setBusyId(userId);
@@ -99,6 +161,8 @@ export function OwnerUsers() {
           name: form.get("name"),
           email: form.get("email"),
           role,
+          permissionOverrides:
+            role === "system_owner" ? undefined : permissionOverrides,
           ...(organizationId ? { organizationId } : {}),
         }),
       });
@@ -106,6 +170,10 @@ export function OwnerUsers() {
       setMessage(result.message);
       formElement.reset();
       setRole("tournament_organizer");
+      setPermissionOverrides(
+        roleDefinitions.find((item) => item.key === "tournament_organizer")?.permissions || []
+      );
+      setPermissionsTouched(false);
       setOrganizationId("");
     } catch (requestError) {
       setError(requestError.message);
@@ -116,24 +184,21 @@ export function OwnerUsers() {
 
   const rolesWithOrganization = ["tournament_organizer", "team_manager", "match_official"];
   const organizationRequired = ["team_manager", "match_official"].includes(role);
-  const roleDescription = {
-    tournament_organizer: "Can create and manage tournaments. Select an organization to grant manager access, or leave it blank so they can create their own.",
-    team_manager: "Requires an organization. The organizer must also assign this account to a team before it can manage that team's roster.",
-    match_official: "Requires an organization. Membership grants access to that organization's assigned match and live-score workflows.",
-    sports_media: "The invited account can submit broadcaster details after setup. It must still be approved and authorized before streaming.",
-    public_visitor: "Creates a standard public account without elevated tournament permissions.",
-  };
+  const userRoleCapabilities = (user) =>
+    user.permissionOverrides ??
+    roleDefinitions.find((item) => item.key === user.role)?.permissions ??
+    [];
 
   return (
     <section className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">User management</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Invite staff, assign roles, and suspend or restore verified accounts.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Create accounts, assign roles and capabilities, and suspend or restore verified users.</p>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {message && <p role="status" className="rounded border border-success/40 p-3 text-sm text-success">{message}</p>}
       <form onSubmit={createUser} className="grid gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2">
-        <h2 className="font-semibold sm:col-span-2">Invite a user</h2>
+        <h2 className="font-semibold sm:col-span-2">Create a user</h2>
         <label className="space-y-1 text-sm">
           <span>Full name</span>
           <input name="name" required maxLength={120} className="w-full rounded border bg-background px-3 py-2" />
@@ -149,13 +214,21 @@ export function OwnerUsers() {
             onChange={(event) => {
               const nextRole = event.target.value;
               setRole(nextRole);
+              setPermissionsTouched(false);
+              const permissionRole = nextRole === "sports_media" ? "public_visitor" : nextRole;
+              const selectedRole = roleDefinitions.find((item) => item.key === permissionRole);
+              setPermissionOverrides(
+                nextRole === "system_owner"
+                  ? [...permissions]
+                  : [...(selectedRole?.permissions || [])]
+              );
               if (!rolesWithOrganization.includes(nextRole)) setOrganizationId("");
             }}
             className="w-full rounded border bg-background px-3 py-2"
           >
-            {Object.entries(roleLabels)
-              .filter(([value]) => value !== "system_owner")
-              .map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            {roleDefinitions.map(({ key, label }) => (
+              <option key={key} value={key}>{roleLabels[key] || label}</option>
+            ))}
           </select>
         </label>
         {rolesWithOrganization.includes(role) && (
@@ -175,11 +248,56 @@ export function OwnerUsers() {
           </label>
         )}
         <p className="text-xs text-muted-foreground sm:col-span-2">{roleDescription[role]}</p>
+        <fieldset className="space-y-3 rounded border p-3 sm:col-span-2">
+          <legend className="px-1 text-sm font-medium">Account capabilities</legend>
+          <p className="text-xs text-muted-foreground">
+            The selected role’s capabilities are preselected. For this account, the selections below replace that role’s defaults.
+            System Owners always have all platform permissions.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {permissions.map((permission) => (
+              <label key={permission} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={role === "system_owner" || permissionOverrides.includes(permission)}
+                  disabled={role === "system_owner"}
+                  onChange={() => {
+                    setPermissionsTouched(true);
+                    setPermissionOverrides((current) =>
+                      current.includes(permission)
+                        ? current.filter((item) => item !== permission)
+                        : [...current, permission]
+                    );
+                  }}
+                />
+                {formatPermission(permission)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <details className="sm:col-span-2">
+          <summary className="cursor-pointer text-sm font-medium">Role guide and default capabilities</summary>
+          <div className="mt-2 space-y-3 rounded border p-3">
+            {roleDefinitions.map((item) => (
+              <div key={item.key}>
+                <p className="text-sm font-medium">{roleLabels[item.key] || item.label}</p>
+                <p className="text-xs text-muted-foreground">{roleDescription[item.key]}</p>
+                <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                  {item.permissions.map((permission) => (
+                    <li key={permission} className="text-xs text-muted-foreground">
+                      {formatPermission(permission)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </details>
         <p className="text-xs text-muted-foreground sm:col-span-2">
           We send a one-time email invitation. The user must choose their own password and verify their email before signing in. Broadcasters still require application approval and tournament authorization.
         </p>
         <button disabled={creating} className="w-fit rounded bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50">
-          {creating ? "Sending invitation…" : "Create account and invite"}
+          {creating ? "Creating user and sending invitation…" : "Create user and send invitation"}
         </button>
       </form>
       <div className="overflow-x-auto rounded-lg border">
@@ -196,6 +314,7 @@ export function OwnerUsers() {
           <tbody>
             {users.map((user) => {
               const isOwner = user.role === "system_owner";
+              const capabilities = userRoleCapabilities(user);
               return (
                 <tr key={user._id} className="border-t">
                   <td className="p-3">
@@ -215,6 +334,16 @@ export function OwnerUsers() {
                         <option key={value} value={value}>{label}</option>
                       ))}
                     </select>
+                    <details className="mt-1">
+                      <summary className="cursor-pointer text-xs text-muted-foreground">View capabilities</summary>
+                      <ul className="mt-1 space-y-1">
+                        {capabilities.map((permission) => (
+                          <li key={permission} className="text-xs text-muted-foreground">
+                            {formatPermission(permission)}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
                   </td>
                   <td className="p-3">
                     <span>{String(user.accountStatus || "pending_verification").replaceAll("_", " ")}</span>

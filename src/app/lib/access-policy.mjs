@@ -4,8 +4,17 @@ export function accountCanSignIn({ accountStatus, emailVerifiedAt }) {
   return accountStatus === "active" && Boolean(emailVerifiedAt);
 }
 
-export function roleHasPermission(role, permission, permissions = []) {
-  return role === USER_ROLES.SYSTEM_OWNER || permissions.includes(permission);
+export function roleHasPermission(
+  role,
+  permission,
+  permissions = [],
+  permissionOverrides = null
+) {
+  if (role === USER_ROLES.SYSTEM_OWNER) return true;
+  if (Array.isArray(permissionOverrides)) {
+    return permissionOverrides.includes(permission);
+  }
+  return permissions.includes(permission);
 }
 
 export function canAccessOrganization({

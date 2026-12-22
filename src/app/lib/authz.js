@@ -21,7 +21,7 @@ export async function requireCurrentUser() {
 
   await connect();
   const user = await User.findById(session.user.id).select(
-    "name email role accountStatus emailVerifiedAt requestedRole"
+    "name email role permissionOverrides accountStatus emailVerifiedAt requestedRole"
   );
 
   if (!user) throw new ApiError(401, "Authentication is required.");
@@ -57,7 +57,12 @@ export async function requirePermission(permission) {
 
   await ensureRoleDefinitions(Role);
   const role = await Role.findOne({ key: user.role }).select("permissions");
-  if (!roleHasPermission(user.role, permission, role?.permissions)) {
+  if (!roleHasPermission(
+    user.role,
+    permission,
+    role?.permissions,
+    user.permissionOverrides
+  )) {
     throw new ApiError(403, "You do not have permission to perform this action.");
   }
   return user;

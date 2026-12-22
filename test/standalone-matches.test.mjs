@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { validateWard } from "../src/app/lib/standalone-wards.mjs";
 import {
   adjustStandaloneScore,
-  formationLineup,
   formationRows,
   parseScore,
   parseCardType,
@@ -50,18 +49,6 @@ test("only yellow and red cards are accepted", () => {
   assert.equal(parseCardType("yellow_card"), "yellow_card");
   assert.equal(parseCardType("red_card"), "red_card");
   assert.throws(() => parseCardType("goal"), /yellow or red/);
-});
-
-test("formation uses registered names and fills all remaining positions", () => {
-  const rows = formationLineup("4-3-2-1", [
-    { firstName: "Jane", lastName: "Doe" },
-    { firstName: "Sam", lastName: "Kim" },
-  ]);
-  assert.deepEqual(rows.map((row) => row.length), [1, 4, 3, 2, 1]);
-  assert.equal(rows[0][0], "Jane Doe");
-  assert.equal(rows[1][0], "Sam Kim");
-  assert.equal(rows[1][1], "Pl 3");
-  assert.equal(rows.at(-1)[0], "Pl 11");
 });
 
 test("kickoff switches scheduled matches to live until an admin completes them", () => {

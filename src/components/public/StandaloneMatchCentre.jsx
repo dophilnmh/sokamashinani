@@ -11,22 +11,22 @@ export function TeamFormation({ team }) {
     <section className="space-y-3 rounded-lg border p-4">
       <h2 className="flex items-center gap-2 text-lg font-semibold">{team.logoUrl && <Image src={team.logoUrl} alt="" width={40} height={40} className="h-10 w-10 object-contain" />}{team.name} · {team.formation}</h2>
       <p className="text-sm text-muted-foreground">Coach: {team.coach} · Assistant: {team.assistant}</p>
-      <div className="space-y-4 rounded-lg bg-emerald-900 p-4 text-white">
-        {team.lineup.map((row, rowIndex) => (
-          <div key={rowIndex} className="flex justify-around gap-1">
-            {row.map((name, index) => (
-              <div key={index} className="min-w-0 flex-1 text-center">
-                <Image src="/assets/player-avatar.svg" width={32} height={32} alt="" className="mx-auto rounded-full border border-white" />
-                <span className="mt-1 block break-words text-xs font-medium">{name}</span>
-              </div>
-            ))}
+      {team.squad ? (
+        <>
+          <div>
+            <h3 className="text-sm font-semibold">Starting lineup</h3>
+            <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+              {team.squad.starters.map((name, index) => <li key={index}>{name}</li>)}
+            </ul>
           </div>
-        ))}
-      </div>
-      <details>
-        <summary className="cursor-pointer text-sm font-medium">Registered players ({team.players.length})</summary>
-        {team.players.length ? <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">{team.players.map((name, index) => <li key={index}>{name}</li>)}</ul> : <p className="mt-2 text-sm text-muted-foreground">No players registered yet.</p>}
-      </details>
+          <div>
+            <h3 className="text-sm font-semibold">On the bench</h3>
+            {team.squad.bench.length
+              ? <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">{team.squad.bench.map((name, index) => <li key={index}>{name}</li>)}</ul>
+              : <p className="mt-2 text-sm text-muted-foreground">No bench players selected.</p>}
+          </div>
+        </>
+      ) : <p className="text-sm text-muted-foreground">Match squad not selected yet.</p>}
     </section>
   );
 }
@@ -99,7 +99,7 @@ export default function StandaloneMatchCentre({ matchId }) {
           </li>
         ))}</ol> : <p className="mt-2 text-sm text-muted-foreground">No cards recorded.</p>}
       </section>
-      <div><h2 className="text-lg font-semibold">Team formations</h2><p className="text-sm text-muted-foreground">Players appear in registration order. This is not a confirmed starting lineup; empty positions use placeholders.</p></div>
+      <h2 className="text-lg font-semibold">Match squads</h2>
       <div className="grid gap-4 md:grid-cols-2"><TeamFormation team={match.home} /><TeamFormation team={match.away} /></div>
     </section>
   );

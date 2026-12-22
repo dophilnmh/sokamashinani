@@ -7,6 +7,7 @@ import { isValidObjectId, requireRole } from "@/app/lib/authz";
 import { USER_ROLES } from "@/app/lib/roles";
 import { adjustStandaloneScore, parseCardType, parseGoalMinute, standaloneStatus } from "@/app/lib/standalone-matches.mjs";
 import { parseMatchInput } from "@/app/lib/standalone-match-input";
+import { assertSquadEditable, parseStandaloneSquad } from "@/app/lib/standalone-squad.mjs";
 import { writeAuditLog } from "@/app/lib/audit";
 
 async function loadTeam(match, teamId) {
@@ -69,7 +70,20 @@ export async function PATCH(request, { params }) {
       const teams = await StandaloneTeam.find({ _id: { $in: [data.homeTeamId, data.awayTeamId] }, deletedAt: null }).select("county subCounty").lean();
       if (teams.length !== 2) throw new ApiError(400, "Both teams must be registered.");
       const home = teams.find((team) => String(team._id) === String(data.homeTeamId).toLowerCase());
+      if (String(match.homeTeamId) !== String(data.homeTeamId).toLowerCase()) match.homeSquad = null;
+      if (String(match.awayTeamId) !== String(data.awayTeamId).toLowerCase()) match.awaySquad = null;
       match.set({ ...data, county: home.county, subCounty: home.subCounty });
+    } else if (body.action === "set_squads") {
+      assertSquadEditable(match);
+      const teams = await StandaloneTeam.find({
+        _id: { $in: [match.homeTeamId, match.awayTeamId] },
+        deletedAt: null,
+      }).select("teamName players").lean();
+      const home = teams.find((team) => String(team._id) === String(match.homeTeamId));
+      const away = teams.find((team) => String(team._id) === String(match.awayTeamId));
+      if (!home || !away) throw new ApiError(400, "Both match teams must be registered.");
+      match.homeSquad = parseStandaloneSquad(body.homeSquad, home, match.homeSquad);
+      match.awaySquad = parseStandaloneSquad(body.awaySquad, away, match.awaySquad);
     } else if (body.action === "complete") {
       if (status === "scheduled") throw new ApiError(409, "The match has not started.");
       if (match.completedAt) throw new ApiError(409, "The match is already completed.");
@@ -103,6 +117,7 @@ export async function PATCH(request, { params }) {
     } else {
       throw new ApiError(400, "Choose a valid match action.");
     }
+    if (body.action === "set_squads") assertSquadEditable(match);
     await match.save();
     await writeAuditLog({ actorId: actor._id, actorRole: actor.role, action: `standalone_match.${body.action}`, resourceType: "standalone_match", resourceId: matchId });
     return NextResponse.json({ match });

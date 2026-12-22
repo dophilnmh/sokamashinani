@@ -116,7 +116,7 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
       <ChevronDown aria-hidden="true" className={`size-4 text-white/55 transition-transform ${expanded ? "rotate-180" : ""}`} />
     </button>
     <div id={panelId} hidden={!expanded}>
-      {expanded && <InlineMatchDetails match={match} now={now} showRegisteredPlayers={view !== "fixtures"} />}
+      {expanded && <InlineMatchDetails match={match} now={now} />}
     </div>
     </>
   );

@@ -53,7 +53,7 @@ function eventOrder(minute) {
   return base * 100 + (added || 0);
 }
 
-export default function InlineMatchDetails({ match, now, showRegisteredPlayers = true }) {
+export default function InlineMatchDetails({ match, now }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [receivedAt, setReceivedAt] = useState(0);
@@ -107,15 +107,14 @@ export default function InlineMatchDetails({ match, now, showRegisteredPlayers =
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       <p className="text-sm font-bold tabular-nums text-emerald-300">{clockText}</p>
       <MatchEvents events={events} />
-      {(!standalone || showRegisteredPlayers) && <section>
+      <section>
         <h3 className="font-semibold">Lineups</h3>
         {standalone ? <>
-          <p className="mt-1 text-xs text-white/55">Registration order preview; not a confirmed starting lineup.</p>
           <div className="mt-3 grid gap-3 md:grid-cols-2"><TeamFormation team={details.home} /><TeamFormation team={details.away} /></div>
         </> : data.lineups ? (
           <div className="mt-3 grid gap-3 sm:grid-cols-2"><TournamentLineup side={data.lineups.home} /><TournamentLineup side={data.lineups.away} /></div>
         ) : <p className="mt-2 text-sm text-white/55">Confirmed lineups are not available yet.</p>}
-      </section>}
+      </section>
     </div>
   );
 }

@@ -167,10 +167,14 @@ correct yellow and red cards for standalone matches. Tournament lineups appear
 only after the match sheet is confirmed. The match clock is calculated
 from kickoff and configured durations; adjust kickoff if play starts late.
 
-The public standalone match page shows registered player names in registration
-order on the formation, using placeholders for empty positions. This is a
-preview, not a confirmed starting lineup; unlike tournament rosters, standalone
-players do not go through the tournament player verification workflow.
+For each scheduled match, owners can select a match squad with exactly 11
+starters per team and optional bench players. Squads can be changed only before
+kickoff; changing a match team clears that side's squad. Public match pages and
+scoreboard details show the selected starters and bench, or indicate that a
+squad has not been selected. Players are never selected automatically.
+Selected player names are preserved with the match if the team roster changes.
+Unlike tournament rosters, standalone players do not go through the tournament
+player verification workflow.
 
 ## Phase 5: YouTube match highlights
 

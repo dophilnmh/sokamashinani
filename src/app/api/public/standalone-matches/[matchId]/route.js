@@ -4,9 +4,10 @@ import "@/app/models/StandaloneTeam";
 import connect from "@/app/utils/db";
 import { apiErrorResponse, ApiError } from "@/app/lib/api";
 import { isValidObjectId } from "@/app/lib/authz";
-import { formationLineup, standaloneClock } from "@/app/lib/standalone-matches.mjs";
+import { standaloneClock } from "@/app/lib/standalone-matches.mjs";
+import { publicStandaloneSquad } from "@/app/lib/standalone-squad.mjs";
 
-function publicTeam(team) {
+function publicTeam(team, squad) {
   if (!team) return null;
   return {
     name: team.teamName,
@@ -14,8 +15,7 @@ function publicTeam(team) {
     coach: team.coach,
     assistant: team.assistant,
     formation: team.formation,
-    lineup: formationLineup(team.formation, team.players),
-    players: team.players.map((player) => `${player.firstName} ${player.lastName}`),
+    squad: publicStandaloneSquad(squad),
   };
 }
 
@@ -25,15 +25,15 @@ export async function GET(_request, { params }) {
     if (!isValidObjectId(matchId)) throw new ApiError(404, "Match not found.");
     await connect();
     const match = await StandaloneMatch.findById(matchId)
-      .populate("homeTeamId", "teamName logoUrl coach assistant formation players")
-      .populate("awayTeamId", "teamName logoUrl coach assistant formation players")
+      .populate("homeTeamId", "teamName logoUrl coach assistant formation")
+      .populate("awayTeamId", "teamName logoUrl coach assistant formation")
       .lean();
     if (!match) throw new ApiError(404, "Match not found.");
     return NextResponse.json({
       match: {
         _id: match._id,
-        home: publicTeam(match.homeTeamId),
-        away: publicTeam(match.awayTeamId),
+        home: publicTeam(match.homeTeamId, match.homeSquad),
+        away: publicTeam(match.awayTeamId, match.awaySquad),
         county: match.county,
         subCounty: match.subCounty,
         venue: match.venue,

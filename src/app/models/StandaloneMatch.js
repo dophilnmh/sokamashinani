@@ -17,6 +17,16 @@ const cardSchema = new mongoose.Schema({
   minute: { type: String, required: true, maxlength: 6 },
 });
 
+const squadPlayerSchema = new mongoose.Schema({
+  playerId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  name: { type: String, required: true, maxlength: 161 },
+}, { _id: false });
+
+const squadSchema = new mongoose.Schema({
+  starters: { type: [squadPlayerSchema], default: [] },
+  bench: { type: [squadPlayerSchema], default: [] },
+}, { _id: false });
+
 const matchSchema = new mongoose.Schema({
   homeTeamId: { type: mongoose.Schema.Types.ObjectId, ref: "StandaloneTeam", required: true },
   awayTeamId: { type: mongoose.Schema.Types.ObjectId, ref: "StandaloneTeam", required: true },
@@ -28,6 +38,8 @@ const matchSchema = new mongoose.Schema({
   breakMinutes: { type: Number, min: 0, max: 120, default: 15 },
   firstHalfAdded: { type: Number, min: 0, max: 30, default: 0 },
   secondHalfAdded: { type: Number, min: 0, max: 30, default: 0 },
+  homeSquad: { type: squadSchema, default: null },
+  awaySquad: { type: squadSchema, default: null },
   goals: { type: [goalSchema], default: [], validate: [(goals) => goals.length <= 200, "Too many goals."] },
   cards: { type: [cardSchema], default: [], validate: [(cards) => cards.length <= 100, "Too many cards."] },
   homeScore: { type: Number, default: 0, min: 0, max: 999 },

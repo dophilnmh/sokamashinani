@@ -82,16 +82,6 @@ export function standaloneViewFilter(view, now = new Date()) {
   throw new ApiError(400, "Choose live, fixtures, or previous matches.");
 }
 
-export function formationLineup(formation, players) {
-  const counts = [1, ...formationRows(formation)];
-  let index = 0;
-  return counts.map((count) => Array.from({ length: count }, () => {
-    const player = players[index];
-    index += 1;
-    return player ? `${player.firstName} ${player.lastName}` : `Pl ${index}`;
-  }));
-}
-
 export function requiredText(value, label, maxLength) {
   if (typeof value !== "string" || !value.trim() || value.trim().length > maxLength) {
     throw new ApiError(400, `${label} is required and must be at most ${maxLength} characters.`);

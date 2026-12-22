@@ -7,6 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { formatElapsedClock } from "@/app/lib/match-clock.mjs";
 import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
 import { groupMatchesByNairobiDay } from "@/app/lib/tournament-schedule.mjs";
+import { loadScoreboardMatches } from "@/app/lib/public-scoreboard.mjs";
 import ScoreboardHighlights from "@/components/highlights/ScoreboardHighlights";
 import InlineMatchDetails from "@/components/public/InlineMatchDetails";
 
@@ -139,6 +140,7 @@ function groupByTournament(matches) {
 
 export default function PublicScoreboard({ initialView = "today" }) {
   const [matches, setMatches] = useState([]);
+  const [showingUpcoming, setShowingUpcoming] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [now, setNow] = useState(0);
@@ -157,17 +159,13 @@ export default function PublicScoreboard({ initialView = "today" }) {
 
     async function loadMatches() {
       try {
-        const response = await fetch(`/api/public/matches?view=${initialView}`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Matches could not be loaded.");
+        const result = await loadScoreboardMatches(initialView, { signal: controller.signal });
         if (!active) return;
         const received = Date.now();
         setNow(received);
         setReceivedAt(received);
-        setMatches(result.matches || []);
+        setMatches(result.matches);
+        setShowingUpcoming(result.showingUpcoming);
         setError("");
       } catch (loadError) {
         if (active && loadError.name !== "AbortError") {
@@ -191,7 +189,8 @@ export default function PublicScoreboard({ initialView = "today" }) {
   }, [initialView]);
 
   const selectedView = VIEWS.find(({ id }) => id === initialView) || VIEWS[0];
-  const matchGroups = ["previous", "fixtures"].includes(initialView)
+  const isUpcomingFallback = initialView === "today" && showingUpcoming;
+  const matchGroups = isUpcomingFallback || ["previous", "fixtures"].includes(initialView)
     ? groupMatchesByNairobiDay(matches, initialView === "previous").map((group) => ({
         ...group,
         tournaments: groupByTournament(group.matches),
@@ -289,6 +288,12 @@ export default function PublicScoreboard({ initialView = "today" }) {
             </p>
           ) : hasMatches ? (
             <div className="space-y-6">
+              {isUpcomingFallback && (
+                <div>
+                  <p className="text-sm text-white/55">No matches scheduled for today.</p>
+                  <h2 className="mt-1 text-lg font-bold">Upcoming fixtures</h2>
+                </div>
+              )}
               {matchGroups.map((dateGroup) => (
                 <section key={dateGroup.key}>
                   {dateGroup.label && (
@@ -313,7 +318,7 @@ export default function PublicScoreboard({ initialView = "today" }) {
                         </div>
                         {group.matches.map((match) => {
                           const key = `${match.kind || "tournament"}-${match._id}`;
-                          return <MatchRow key={key} match={match} view={initialView} now={now} receivedAt={receivedAt} expanded={expandedMatch === key} onToggle={() => setExpandedMatch((current) => current === key ? "" : key)} panelId={`match-details-${key}`} />;
+                          return <MatchRow key={key} match={match} view={isUpcomingFallback ? "fixtures" : initialView} now={now} receivedAt={receivedAt} expanded={expandedMatch === key} onToggle={() => setExpandedMatch((current) => current === key ? "" : key)} panelId={`match-details-${key}`} />;
                         })}
                       </section>
                     ))}

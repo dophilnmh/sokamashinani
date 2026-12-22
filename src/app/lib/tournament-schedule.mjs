@@ -5,6 +5,14 @@ const NAIROBI_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
+const NAIROBI_DATE_LABEL_FORMATTER = new Intl.DateTimeFormat("en-KE", {
+  timeZone: "Africa/Nairobi",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
 function nairobiDateKey(value) {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
@@ -15,6 +23,27 @@ function nairobiDateKey(value) {
     ])
   );
   return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+export function groupMatchesByNairobiDay(matches, descending = false) {
+  const groups = new Map();
+  const sorted = [...matches].sort((a, b) => {
+    const difference = new Date(a.kickoffAt) - new Date(b.kickoffAt);
+    return descending ? -difference : difference;
+  });
+  for (const match of sorted) {
+    const date = new Date(match.kickoffAt);
+    const key = nairobiDateKey(date);
+    if (!key) throw new RangeError("Invalid match date.");
+    const group = groups.get(key) || {
+      key,
+      label: NAIROBI_DATE_LABEL_FORMATTER.format(date),
+      matches: [],
+    };
+    group.matches.push(match);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
 }
 
 export function getNairobiDayRange(now = new Date()) {

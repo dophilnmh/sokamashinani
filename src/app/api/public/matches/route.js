@@ -50,7 +50,7 @@ export async function GET(request) {
       filter.kickoffAt = { $gte: start, $lt: end };
     } else if (view === "fixtures") {
       filter.status = { $in: ["scheduled", "postponed"] };
-      filter.kickoffAt = { $exists: true };
+      filter.kickoffAt = { $gte: start };
     } else {
       filter.status = { $in: ["completed", "full_time"] };
       filter.kickoffAt = { $gte: previousRange.start, $lt: previousRange.end };

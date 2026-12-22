@@ -1,15 +1,21 @@
 import { randomUUID } from "node:crypto";
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import connect from "./utils/db";
 import AuthSession from "./models/AuthSession";
 import User from "./models/User";
-import { USER_ROLES } from "./lib/roles";
 import { writeAuditLog } from "./lib/audit";
-import { accountCanSignIn } from "./lib/access-policy.mjs";
+import { getLoginErrorCode } from "./lib/login-errors.mjs";
 
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
+
+class LoginError extends CredentialsSignin {
+  constructor(code) {
+    super();
+    this.code = code;
+  }
+}
 
 export const { auth, handlers } = NextAuth({
   secret: process.env.AUTH_SECRET,
@@ -37,14 +43,11 @@ export const { auth, handlers } = NextAuth({
         const user = await User.findOne({
           email: credentials.email.trim().toLowerCase(),
         }).select("+password");
-        if (!user || !Object.values(USER_ROLES).includes(user.role)) return null;
-        if (!accountCanSignIn(user)) return null;
-
-        const passwordMatches = await bcrypt.compare(
-          credentials.password,
-          user.password
-        );
-        if (!passwordMatches) return null;
+        const passwordMatches = user
+          ? await bcrypt.compare(credentials.password, user.password)
+          : false;
+        const loginError = getLoginErrorCode(user, passwordMatches);
+        if (loginError) throw new LoginError(loginError);
 
         user.lastLoginAt = new Date();
         await user.save();

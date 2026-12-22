@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { formatElapsedClock } from "@/app/lib/match-clock.mjs";
 import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
+import { groupMatchesByNairobiDay } from "@/app/lib/tournament-schedule.mjs";
 import ScoreboardHighlights from "@/components/highlights/ScoreboardHighlights";
 import InlineMatchDetails from "@/components/public/InlineMatchDetails";
 
@@ -23,20 +24,6 @@ const LIVE_STATUSES = new Set([
   "extra_time",
   "penalty_shootout",
 ]);
-
-const MATCH_DATE_KEY_FORMATTER = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Africa/Nairobi",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-const MATCH_DATE_LABEL_FORMATTER = new Intl.DateTimeFormat("en-KE", {
-  timeZone: "Africa/Nairobi",
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
 
 function initials(name = "") {
   return name
@@ -128,7 +115,7 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
       <ChevronDown aria-hidden="true" className={`size-4 text-white/55 transition-transform ${expanded ? "rotate-180" : ""}`} />
     </button>
     <div id={panelId} hidden={!expanded}>
-      {expanded && <InlineMatchDetails match={match} now={now} />}
+      {expanded && <InlineMatchDetails match={match} now={now} showRegisteredPlayers={view !== "fixtures"} />}
     </div>
     </>
   );
@@ -146,26 +133,6 @@ function groupByTournament(matches) {
     };
     group.matches.push(match);
     groups.set(key, group);
-  }
-  return [...groups.values()];
-}
-
-function groupByDate(matches) {
-  const groups = new Map();
-  for (const match of matches) {
-    const date = new Date(match.kickoffAt);
-    const dateKey = MATCH_DATE_KEY_FORMATTER
-      .formatToParts(date)
-      .filter(({ type }) => ["year", "month", "day"].includes(type))
-      .map(({ value }) => value)
-      .join("-");
-    const group = groups.get(dateKey) || {
-      key: dateKey,
-      label: MATCH_DATE_LABEL_FORMATTER.format(date),
-      matches: [],
-    };
-    group.matches.push(match);
-    groups.set(dateKey, group);
   }
   return [...groups.values()];
 }
@@ -224,8 +191,8 @@ export default function PublicScoreboard({ initialView = "today" }) {
   }, [initialView]);
 
   const selectedView = VIEWS.find(({ id }) => id === initialView) || VIEWS[0];
-  const matchGroups = initialView === "previous"
-    ? groupByDate(matches).map((group) => ({
+  const matchGroups = ["previous", "fixtures"].includes(initialView)
+    ? groupMatchesByNairobiDay(matches, initialView === "previous").map((group) => ({
         ...group,
         tournaments: groupByTournament(group.matches),
       }))

@@ -3,10 +3,13 @@
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { getLoginErrorMessage } from "@/app/lib/login-errors.mjs";
 import Link from "next/link";
 
 const Login = () => {
@@ -14,33 +17,23 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
 
   async function handleSubmit(e) {
     e.preventDefault();
 
-    setError("");
     setIsLoading(true);
 
     try {
-      console.log("🔐 VERCEL: Attempting login for:", email);
-
       const result = await signIn("credentials", {
         email,
         password,
         redirect: false,
       });
 
-      console.log("📋 VERCEL: SignIn result:", result);
-
-      if (result?.error) {
-        console.log("❌ VERCEL: Login error:", result.error);
-        setError("Invalid email or password");
-        setIsLoading(false);
+      if (!result || result.error || !result.ok) {
+        toast.error(getLoginErrorMessage(result));
         return;
       }
-
-      console.log("✅ VERCEL: Login successful");
 
       const callbackUrl = new URLSearchParams(window.location.search).get("callbackUrl");
       const destination =
@@ -49,15 +42,16 @@ const Login = () => {
           : "/dashboard";
       window.location.replace(destination);
     } catch (err) {
-      console.error("💥 VERCEL: Login crash:", err);
-      setError("Server error. Please try again.");
+      console.error("Login failed:", err);
+      toast.error(getLoginErrorMessage());
+    } finally {
       setIsLoading(false);
     }
   }
 
-  // Rest of your component remains the same...
   return (
     <div className="min-h-[60vh] flex items-center justify-center from-background via-background to-secondary/20 px-4">
+      <ToastContainer position="top-right" limit={1} />
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -75,19 +69,6 @@ const Login = () => {
 
         {/* Login Form */}
         <div className="card-premium p-8">
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 bg-destructive/10 border border-destructive/20 rounded-lg"
-            >
-              <div className="flex items-center gap-2 text-destructive">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <p className="text-sm font-medium">{error}</p>
-              </div>
-            </motion.div>
-          )}
-
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email Field */}
             <div className="space-y-2">
@@ -118,10 +99,7 @@ const Login = () => {
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (error) setError("");
-                  }}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="pl-10 pr-10 bg-secondary border-border"
                   required
                 />

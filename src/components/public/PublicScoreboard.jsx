@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { CalendarDays, ChevronDown, CirclePlay, Home, Megaphone, Shield, Trophy } from "lucide-react";
 import { formatElapsedClock } from "@/app/lib/match-clock.mjs";
 import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
 import { groupMatchesByNairobiDay } from "@/app/lib/tournament-schedule.mjs";
@@ -12,10 +12,10 @@ import ScoreboardHighlights from "@/components/highlights/ScoreboardHighlights";
 import InlineMatchDetails from "@/components/public/InlineMatchDetails";
 
 const VIEWS = [
-  { id: "today", label: "Today" },
-  { id: "live", label: "Live matches" },
-  { id: "fixtures", label: "Fixtures" },
-  { id: "previous", label: "Previous matches" },
+  { id: "today", label: "Today", icon: Home },
+  { id: "live", label: "Live matches", icon: CirclePlay },
+  { id: "fixtures", label: "Fixtures", icon: Trophy },
+  { id: "previous", label: "Previous matches", icon: CalendarDays },
 ];
 
 const LIVE_STATUSES = new Set([
@@ -34,6 +34,35 @@ function initials(name = "") {
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+}
+
+const AVATAR_COLORS = ["#2563a6", "#168044", "#b52f45", "#663eb1", "#b66b19"];
+
+function TeamAvatar({ team }) {
+  const [failedLogo, setFailedLogo] = useState("");
+  const name = team?.teamName || "Team";
+  const seed = String(team?._id || name);
+  const color = AVATAR_COLORS[[...seed].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 0) % AVATAR_COLORS.length];
+
+  if (team?.logoUrl && failedLogo !== team.logoUrl) {
+    return <Image src={team.logoUrl} alt="" width={36} height={36} className="size-8 shrink-0 object-contain sm:size-9" onError={() => setFailedLogo(team.logoUrl)} />;
+  }
+
+  return (
+    <span aria-hidden="true" className="relative flex size-8 shrink-0 items-center justify-center sm:size-9">
+      <Shield className="absolute size-full fill-current" style={{ color }} strokeWidth={1.5} />
+      <Shield className="absolute size-full text-white/80" strokeWidth={1.5} />
+      <span className="relative text-[9px] font-black text-white">{initials(name)}</span>
+    </span>
+  );
+}
+
+function TeamName({ name }) {
+  return (
+    <span className={`min-w-0 leading-tight font-semibold text-white ${name.length > 20 ? "text-[10px] sm:text-xs" : "text-xs sm:text-sm"}`} style={{ overflowWrap: "anywhere" }}>
+      {name}
+    </span>
+  );
 }
 
 function statusLabel(status) {
@@ -68,19 +97,16 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
       aria-expanded={expanded}
       aria-controls={panelId}
       onClick={onToggle}
-      className="group grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-3 border-t border-white/10 px-4 py-4 text-left transition hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-emerald-400 sm:px-5"
+      className="group grid w-full items-center gap-1.5 border-t border-white/10 px-2 py-3 text-left transition hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-emerald-400 sm:gap-3 sm:px-5"
+      style={{ gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr) auto" }}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/75">
-          {match.kind === "standalone" && match.homeTeamId?.logoUrl ? <Image src={match.homeTeamId.logoUrl} alt="" width={36} height={36} className="h-9 w-9 object-contain" /> : initials(match.homeTeamId?.teamName)}
-        </span>
-        <span className="truncate text-sm font-semibold text-white">
-          {match.homeTeamId?.teamName || "Home team"}
-        </span>
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+        <TeamAvatar team={match.homeTeamId} />
+        <TeamName name={match.homeTeamId?.teamName || "Home team"} />
       </div>
-      <div className="min-w-[82px] text-center">
+      <div className="w-16 text-center sm:w-20">
         {result || live ? (
-          <span className="font-mono text-lg font-bold tabular-nums text-white">
+          <span className="block rounded bg-[#172337] px-1 py-0.5 font-mono text-sm font-bold tabular-nums text-white sm:text-lg">
             {homeScore} – {awayScore}
           </span>
         ) : (
@@ -94,8 +120,8 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
           </span>
         )}
         <span
-          className={`mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] ${
-            live ? "text-emerald-400" : "text-white/45"
+          className={`mt-1 block break-words text-[9px] font-bold uppercase sm:text-[10px] ${
+            live || result ? "text-green-400" : "text-white/55"
           }`}
         >
           {status === "half_time" ? "HT" : live
@@ -105,13 +131,9 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
               : statusLabel(status)}
         </span>
       </div>
-      <div className="flex min-w-0 items-center justify-end gap-3 text-right">
-        <span className="truncate text-sm font-semibold text-white">
-          {match.awayTeamId?.teamName || "Away team"}
-        </span>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white/75">
-          {match.kind === "standalone" && match.awayTeamId?.logoUrl ? <Image src={match.awayTeamId.logoUrl} alt="" width={36} height={36} className="h-9 w-9 object-contain" /> : initials(match.awayTeamId?.teamName)}
-        </span>
+      <div className="flex min-w-0 items-center justify-end gap-1.5 text-right sm:gap-3">
+        <TeamName name={match.awayTeamId?.teamName || "Away team"} />
+        <TeamAvatar team={match.awayTeamId} />
       </div>
       <ChevronDown aria-hidden="true" className={`size-4 text-white/55 transition-transform ${expanded ? "rotate-180" : ""}`} />
     </button>
@@ -199,8 +221,8 @@ export default function PublicScoreboard({ initialView = "today" }) {
   const hasMatches = matchGroups.some((group) => group.tournaments.length);
 
   return (
-    <main className="bg-background text-white">
-      <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 sm:px-8 lg:grid-cols-[210px_minmax(0,1fr)_250px]">
+    <main className="bg-[#070e1b] font-sans text-white">
+      <div className="mx-auto grid max-w-[1440px] gap-6 px-3 py-4 sm:px-8 sm:py-6 lg:grid-cols-[210px_minmax(0,1fr)_250px]">
         <aside className="hidden lg:block">
           <div className="sticky top-6 space-y-6">
             <section>
@@ -240,7 +262,7 @@ export default function PublicScoreboard({ initialView = "today" }) {
         </aside>
 
         <section className="min-w-0">
-          <div className="mb-5">
+          <div className="mb-5 hidden lg:block">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">
               Kenyan grassroots football
             </p>
@@ -252,27 +274,22 @@ export default function PublicScoreboard({ initialView = "today" }) {
             </p>
           </div>
 
-          <nav aria-label="Match views" className="mb-5 flex gap-2 overflow-x-auto border-b border-white/10">
+          <nav aria-label="Match views" className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-[#101c2e] p-1 sm:gap-2">
             {VIEWS.map((view) => (
               <Link
                 key={view.id}
                 href={`/?view=${view.id}`}
                 aria-current={initialView === view.id ? "page" : undefined}
-                className={`shrink-0 border-b-2 px-4 py-3 text-sm font-bold transition ${
+                className={`flex min-w-0 items-center justify-center gap-1 rounded-lg px-1 py-2.5 text-center text-[10px] font-bold transition sm:gap-2 sm:px-3 sm:text-sm ${
                   initialView === view.id
-                    ? "border-emerald-400 text-emerald-300"
-                    : "border-transparent text-white/55 hover:text-white"
+                    ? "bg-green-600 text-white"
+                    : "text-white/70 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                {view.label}
+                <view.icon aria-hidden="true" className="size-3 shrink-0 sm:size-4" />
+                <span>{view.id === "previous" ? "Previous" : view.label}</span>
               </Link>
             ))}
-            <Link
-              href="/highlights"
-              className="shrink-0 border-b-2 border-transparent px-4 py-3 text-sm font-bold text-white/55 transition hover:text-white"
-            >
-              Highlights
-            </Link>
           </nav>
 
           <ScoreboardHighlights />
@@ -303,14 +320,14 @@ export default function PublicScoreboard({ initialView = "today" }) {
                   )}
                   <div className="space-y-4">
                     {dateGroup.tournaments.map((group) => (
-                      <section key={group.key} className="overflow-hidden rounded-xl border border-white/10 bg-card">
+                      <section key={group.key} className="overflow-hidden rounded-xl border border-white/10 bg-[#101c2e]">
                         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
                           <div className="min-w-0">
-                            <h2 className="truncate text-sm font-bold">{group.name}</h2>
-                            <p className="mt-1 text-xs text-white/45">
+                            <h2 className="flex items-center gap-2 break-words font-sans text-sm font-bold"><Trophy aria-hidden="true" className="size-5 shrink-0 text-green-400" />{group.name}</h2>
+                            {(group.county || group.matches[0]?.stage || group.matches[0]?.groupCode) && <p className="mt-1 text-xs text-white/45">
                               {group.county ? `${group.county} · ` : ""}{group.matches[0]?.stage?.replaceAll("_", " ")}
                               {group.matches[0]?.groupCode ? ` · Group ${group.matches[0].groupCode}` : ""}
-                            </p>
+                            </p>}
                           </div>
                           <span className="shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-semibold text-white/55">
                             {group.matches.length} {group.matches.length === 1 ? "match" : "matches"}
@@ -349,16 +366,17 @@ export default function PublicScoreboard({ initialView = "today" }) {
         </section>
 
         <aside className="space-y-4">
-          <section className="rounded-xl border border-white/10 bg-card p-5">
+          <section className="rounded-xl border border-green-500/20 bg-gradient-to-r from-[#064326] to-[#092d20] p-5">
+            <Megaphone aria-hidden="true" className="mb-2 size-7 text-green-400" />
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">
               For organisers
             </p>
-            <h2 className="mt-3 text-lg font-bold">Bring your tournament to Sokamashinani</h2>
+            <h2 className="mt-3 font-sans text-lg font-bold">Bring your tournament to Sokamashinani</h2>
             <p className="mt-2 text-sm leading-6 text-white/55">
               Publish fixtures, manage teams and keep supporters up to date with live scores.
             </p>
-            <Link href="/register" className="mt-4 inline-flex text-sm font-bold text-emerald-300 hover:text-emerald-200">
-              Create an organiser account <span aria-hidden="true" className="ml-1">→</span>
+            <Link href="/register" className="mt-4 inline-flex rounded-full bg-green-600 px-4 py-2 text-sm font-bold text-white hover:bg-green-500">
+              Get started <span aria-hidden="true" className="ml-1">→</span>
             </Link>
           </section>
           <section className="rounded-xl border border-white/10 p-5">

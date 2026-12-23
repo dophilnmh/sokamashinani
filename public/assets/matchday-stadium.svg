@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081529"/><stop offset=".7" stop-color="#173a5d"/><stop offset="1" stop-color="#102822"/></linearGradient>
+    <linearGradient id="pitch" x2="0" y2="1"><stop stop-color="#176830"/><stop offset="1" stop-color="#03190e"/></linearGradient>
+    <radialGradient id="ball"><stop stop-color="#fff"/><stop offset=".75" stop-color="#c5d5df"/><stop offset="1" stop-color="#435b6d"/></radialGradient>
+    <linearGradient id="shade"><stop stop-color="#07111e" stop-opacity=".98"/><stop offset=".55" stop-color="#07111e" stop-opacity=".65"/><stop offset="1" stop-color="#07111e" stop-opacity=".05"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1000v280H0z"/>
+  <path fill="#142c42" d="M0 94Q500 172 1000 75v100H0z"/>
+  <path fill="none" stroke="#92d7ff" stroke-opacity=".55" stroke-width="4" d="M0 75Q500 157 1000 55"/>
+  <path fill="none" stroke="#fff" stroke-dasharray="3 15" stroke-linecap="round" stroke-opacity=".85" stroke-width="5" d="M0 76Q500 158 1000 56"/>
+  <path fill="url(#pitch)" d="M0 181Q500 140 1000 171v109H0z"/>
+  <path fill="none" stroke="#8bd087" stroke-opacity=".25" d="M0 216Q500 169 1000 204M0 247Q500 201 1000 242"/>
+  <g transform="translate(795 147)">
+    <circle r="87" fill="url(#ball)" stroke="#dbeaf2" stroke-width="3"/>
+    <path d="m0-31 31 22-12 37h-38L-31-9zM-73-48l25-13 25 18-8 26-28 4-18-15zm125-11 20 17 2 28-23 5-18-19 5-25zM-53 40l23-9 17 19-9 30-28-14zm87 9 23-19 22 13-9 25-28 12z" fill="#152435"/>
+    <path d="M-31-9-59-13m82-30L0-31m31 22 20 0M19 28l15 21m-53-21-11 3M-48-61l16-15m104 34 9 11M-22 80l25 6" fill="none" stroke="#344b5c" stroke-width="3"/>
+  </g>
+  <path fill="url(#shade)" d="M0 0h1000v280H0z"/>
+</svg>

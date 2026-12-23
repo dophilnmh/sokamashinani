@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
 import Brand from "@/components/Brand";
 
 const PRIVATE_ROUTE_PREFIXES = [
@@ -41,6 +43,7 @@ function isPrivateWorkspace(pathname) {
 export default function PublicSiteChrome({ children }) {
   const pathname = usePathname();
   const { status } = useSession();
+  const [menuOpen, setMenuOpen] = useState(false);
   if (isPrivateWorkspace(pathname)) return children;
 
   const dark = pathname === "/";
@@ -62,15 +65,29 @@ export default function PublicSiteChrome({ children }) {
       >
         Skip to content
       </a>
-      <header className={`border-b ${headerClass}`}>
+      <header className={`border-b ${dark ? "border-emerald-500/30 bg-[#091525] text-white" : headerClass}`}>
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Brand
             imageSize={44}
             labelClassName={`text-sm font-black tracking-wide ${dark ? "text-white" : "text-primary"}`}
           />
+          {dark && (
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={menuOpen}
+              aria-controls="public-main-navigation"
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="rounded-lg bg-green-600 p-2 text-white hover:bg-green-500 lg:hidden"
+            >
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          )}
           <nav
+            id="public-main-navigation"
             aria-label="Main navigation"
-            className="flex flex-wrap items-center gap-1 text-sm"
+            className={`${dark ? `${menuOpen ? "flex" : "hidden"} w-full lg:flex lg:w-auto` : "flex"} flex-wrap items-center gap-1 text-sm`}
+            onClick={dark ? () => setMenuOpen(false) : undefined}
           >
             {PUBLIC_LINKS.map(({ href, label }) => (
               <Link

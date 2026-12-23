@@ -48,29 +48,30 @@ export default function ScoreboardHighlights() {
   }, []);
 
   return (
-    <section aria-labelledby="scoreboard-highlights-title" className="mb-5 rounded-xl border border-white/10 bg-card p-4 sm:p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">
-            Watch the action
+    <section aria-labelledby="scoreboard-highlights-title" className="mb-5">
+      <div className="overflow-hidden rounded-xl border border-white/10 bg-[#102138] bg-cover bg-center p-4 sm:p-5" style={{ backgroundImage: "url('/assets/matchday-stadium.svg')" }}>
+        <p className="inline-flex items-center gap-1 rounded-full bg-green-600 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
+          <CirclePlay aria-hidden="true" className="size-3" /> Watch the action
+        </p>
+        <h2 id="scoreboard-highlights-title" className="mt-2 font-sans text-xl font-black sm:text-2xl">
+          Match highlights
+        </h2>
+        {loading ? (
+          <p role="status" className="mt-1 text-xs text-white/75">Loading highlights…</p>
+        ) : error ? (
+          <p role="alert" className="mt-1 text-xs text-red-200">{error}</p>
+        ) : (
+          <p className="mt-1 text-xs text-white/75">
+            {highlights.length ? "Catch up on the latest match action." : "No match highlights available yet."}
           </p>
-          <h2 id="scoreboard-highlights-title" className="mt-1 text-lg font-bold">
-            Match highlights
-          </h2>
-        </div>
-        <Link href="/highlights" className="shrink-0 text-sm font-semibold text-emerald-300 hover:text-emerald-200">
-          All highlights <span aria-hidden="true">→</span>
+        )}
+        <Link href="/highlights" className="mt-3 inline-flex items-center gap-1 rounded-full bg-green-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-green-500">
+          <CirclePlay aria-hidden="true" className="size-3" /> View highlights
         </Link>
       </div>
 
-      {loading ? (
-        <p role="status" className="text-sm text-white/55">Loading highlights…</p>
-      ) : error ? (
-        <p role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
-          {error}
-        </p>
-      ) : highlights.length ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {!loading && !error && highlights.length > 0 && (
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {highlights.slice(0, 3).map((highlight) => (
             <Link
               key={highlight.id}
@@ -99,18 +100,6 @@ export default function ScoreboardHighlights() {
               </span>
             </Link>
           ))}
-        </div>
-      ) : (
-        <div className="flex items-center gap-4 rounded-lg border border-dashed border-white/15 bg-white/[0.02] px-4 py-5">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-emerald-400/10 text-emerald-300">
-            <CirclePlay aria-hidden="true" className="size-6" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-white">No match highlights available yet</p>
-            <p className="mt-1 text-xs leading-5 text-white/55">
-              They will appear here when a match is live or a highlight video has been published.
-            </p>
-          </div>
         </div>
       )}
     </section>

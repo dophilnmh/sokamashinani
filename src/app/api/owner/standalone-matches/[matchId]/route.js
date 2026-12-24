@@ -97,22 +97,22 @@ export async function PATCH(request, { params }) {
       if (existing) adjustStandaloneScore(match, existing.teamId, -1);
       if (body.action === "delete_goal") {
         existing.deleteOne();
-      } else if (["add_card", "edit_card", "delete_card"].includes(body.action)) {
-        if (status === "scheduled") throw new ApiError(409, "Cards cannot be recorded before kickoff.");
-        const existing = body.action === "add_card" ? null : match.cards.id(body.cardId);
-        if (body.action !== "add_card" && !existing) throw new ApiError(404, "Card not found.");
-        if (body.action === "add_card" && match.cards.length >= 100) throw new ApiError(400, "A match cannot have more than 100 cards.");
-        if (body.action === "delete_card") {
-          existing.deleteOne();
-        } else {
-          const data = await cardData(match, body);
-          if (existing) existing.set(data);
-          else match.cards.push(data);
-        }
       } else {
         if (existing) existing.set(data);
         else match.goals.push(data);
         adjustStandaloneScore(match, data.teamId, 1);
+      }
+    } else if (["add_card", "edit_card", "delete_card"].includes(body.action)) {
+      if (status === "scheduled") throw new ApiError(409, "Cards cannot be recorded before kickoff.");
+      const existing = body.action === "add_card" ? null : match.cards.id(body.cardId);
+      if (body.action !== "add_card" && !existing) throw new ApiError(404, "Card not found.");
+      if (body.action === "add_card" && match.cards.length >= 100) throw new ApiError(400, "A match cannot have more than 100 cards.");
+      if (body.action === "delete_card") {
+        existing.deleteOne();
+      } else {
+        const data = await cardData(match, body);
+        if (existing) existing.set(data);
+        else match.cards.push(data);
       }
     } else {
       throw new ApiError(400, "Choose a valid match action.");

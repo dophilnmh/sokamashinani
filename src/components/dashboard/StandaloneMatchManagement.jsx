@@ -214,7 +214,7 @@ function CardForm({ match, card, teams, busy, onSave }) {
   );
 }
 
-export default function StandaloneMatchManagement() {
+export default function StandaloneMatchManagement({ matchId = "" }) {
   const [teams, setTeams] = useState([]);
   const [formations, setFormations] = useState(["4-3-3"]);
   const [matches, setMatches] = useState([]);
@@ -223,26 +223,27 @@ export default function StandaloneMatchManagement() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [teamPage, setTeamPage] = useState(0);
+  const matchesUrl = matchId ? `/api/owner/standalone-matches?match=${encodeURIComponent(matchId)}` : "/api/owner/standalone-matches";
 
   const refresh = useCallback(async () => {
-    const [teamResult, matchResult] = await Promise.all([request("/api/owner/standalone-teams"), request("/api/owner/standalone-matches")]);
+    const [teamResult, matchResult] = await Promise.all([request("/api/owner/standalone-teams"), request(matchesUrl)]);
     setTeams(teamResult.teams);
     setFormations(teamResult.formations);
     setMatches(matchResult.matches);
-  }, []);
+  }, [matchesUrl]);
 
   useEffect(() => {
     let active = true;
     async function load() {
       try {
-        const [teamResult, matchResult] = await Promise.all([request("/api/owner/standalone-teams"), request("/api/owner/standalone-matches")]);
+        const [teamResult, matchResult] = await Promise.all([request("/api/owner/standalone-teams"), request(matchesUrl)]);
         if (active) { setTeams(teamResult.teams); setFormations(teamResult.formations); setMatches(matchResult.matches); }
       } catch (loadError) { if (active) setError(loadError.message); }
     }
     load();
     const timer = setInterval(load, 20000);
     return () => { active = false; clearInterval(timer); };
-  }, []);
+  }, [matchesUrl]);
 
   async function perform(path, method, data, success, badge) {
     setBusy(true); setError(""); setMessage("");
@@ -313,8 +314,8 @@ export default function StandaloneMatchManagement() {
           <Link href="/owner/highlights" className="flex items-center gap-2 rounded border bg-card px-3 py-2 text-sm font-semibold"><ClipboardList className="h-4 w-4 text-primary" aria-hidden="true" />Sports highlights</Link>
         </aside>
       </div>
-      <section className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 p-4"><h2 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" /> Matches</h2><button onClick={() => open({ type: "match" })} className={buttonClass}>Schedule match</button></div>
+      <section id="matches" className="overflow-hidden rounded-xl border bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 p-4"><h2 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" /> Matches</h2><div className="flex gap-2">{matchId && <Link href="/owner/standalone-matches#matches" className={buttonClass}>Show recent matches</Link>}<button onClick={() => open({ type: "match" })} className={buttonClass}>Schedule match</button></div></div>
         <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-sm">
           <thead className="bg-secondary text-muted-foreground"><tr><th className="p-3">Match</th><th className="p-3">Date &amp; time</th><th className="p-3">Venue</th><th className="p-3">Status</th><th className="p-3">Actions</th></tr></thead>
           <tbody>{matches.map((match) => <Fragment key={match._id}>

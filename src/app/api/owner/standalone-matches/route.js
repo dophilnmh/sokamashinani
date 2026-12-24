@@ -3,17 +3,19 @@ import StandaloneMatch from "@/app/models/StandaloneMatch";
 import StandaloneTeam from "@/app/models/StandaloneTeam";
 import connect from "@/app/utils/db";
 import { apiErrorResponse, ApiError, readJson } from "@/app/lib/api";
-import { requireRole } from "@/app/lib/authz";
+import { isValidObjectId, requireRole } from "@/app/lib/authz";
 import { USER_ROLES } from "@/app/lib/roles";
 import { standaloneClock } from "@/app/lib/standalone-matches.mjs";
 import { parseMatchInput } from "@/app/lib/standalone-match-input";
 import { writeAuditLog } from "@/app/lib/audit";
 
-export async function GET() {
+export async function GET(request) {
   try {
     await requireRole(USER_ROLES.SYSTEM_OWNER);
+    const matchId = new URL(request.url).searchParams.get("match");
+    if (matchId && !isValidObjectId(matchId)) throw new ApiError(400, "Invalid match ID.");
     await connect();
-    const matches = await StandaloneMatch.find()
+    const matches = await StandaloneMatch.find(matchId ? { _id: matchId } : {})
       .populate("homeTeamId", "teamName")
       .populate("awayTeamId", "teamName")
       .sort({ kickoffAt: -1 })

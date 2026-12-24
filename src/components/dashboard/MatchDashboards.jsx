@@ -363,7 +363,7 @@ export function FixturesDashboard({ tournamentId, role }) {
         </p>
       </header>
       <ErrorMessage>{error}</ErrorMessage>
-      {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+      {message && <p role="status" className="text-sm text-success">{message}</p>}
       {canManage && <RuleSettingsForm tournament={tournament} busy={busy} onSave={saveRules} />}
       {canManage && matches.length === 0 && (
         <form
@@ -627,7 +627,7 @@ export function MatchLineupsDashboard({ matchId, role }) {
         <p className="text-sm text-muted-foreground">Status: <MatchStatus match={data.match} now={now} receivedAt={receivedAt} className="font-semibold tabular-nums" />{data.match.matchSheetConfirmed ? " · Match sheet confirmed" : " · Awaiting match-sheet confirmation"}</p>
       </header>
       <ErrorMessage>{error}</ErrorMessage>
-      {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+      {message && <p role="status" className="text-sm text-success">{message}</p>}
       <div className="space-y-4">
         {teams.map(({ team, lineup }) => (
           <TeamLineupForm
@@ -1113,7 +1113,7 @@ export function MatchControlDashboard({ matchId, onUpdated, embedded = false }) 
         </p>
       </header>
       <ErrorMessage>{error}</ErrorMessage>
-      {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+      {message && <p role="status" className="text-sm text-success">{message}</p>}
       {embedded && <MatchControlNavigation value={activeTab} onChange={selectControlTab} substitutions penaltyShootout={penaltyShootout} />}
       <div className="rounded-xl border p-4 text-center">
         <p className="text-3xl font-bold tabular-nums">{match.homeScore} – {match.awayScore}</p>

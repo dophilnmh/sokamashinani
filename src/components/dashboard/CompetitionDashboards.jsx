@@ -685,7 +685,7 @@ export function TeamPlayersDashboard({ teamId, role }) {
                   </ul>
                 )}
                 {!!importReport.duplicateWarnings.length && (
-                  <ul className="space-y-1 text-sm text-amber-700">
+                  <ul className="space-y-1 text-sm text-warning">
                     {importReport.duplicateWarnings.map((item) => <li key={item.row}>Row {item.row}: possible duplicate in {item.possibleTeams.join(", ")}; records will be flagged for review.</li>)}
                   </ul>
                 )}

@@ -13,41 +13,39 @@
 
 @theme {
   /* Application colors */
-  --color-background: oklch(15% 0.025 160);
-  --color-foreground: oklch(97% 0.015 150);
+  --color-background: #09152b;
+  --color-foreground: #f1f5f9;
 
-  --color-card: oklch(19% 0.03 160);
-  --color-card-foreground: oklch(97% 0.015 150);
+  --color-card: #101d35;
+  --color-card-foreground: #f1f5f9;
 
-  --color-popover: oklch(19% 0.03 160);
-  --color-popover-foreground: oklch(97% 0.015 150);
+  --color-popover: #192641;
+  --color-popover-foreground: #f1f5f9;
 
-  /* Pitch-green accent */
-  --color-primary: oklch(75% 0.17 150);
-  --color-primary-foreground: oklch(16% 0.035 160);
+  --color-primary: #34d399;
+  --color-primary-foreground: #06251e;
 
-  /* Forest-green secondary */
-  --color-secondary: oklch(25% 0.035 158);
-  --color-secondary-foreground: oklch(97% 0.015 150);
+  --color-secondary: #192641;
+  --color-secondary-foreground: #f1f5f9;
 
-  --color-muted: oklch(28% 0.03 160);
-  --color-muted-foreground: oklch(70% 0.025 155);
+  --color-muted: #1a2741;
+  --color-muted-foreground: #b6c4d7;
 
-  --color-accent: oklch(75% 0.17 150);
-  --color-accent-foreground: oklch(16% 0.035 160);
+  --color-accent: #047857;
+  --color-accent-foreground: #ffffff;
 
-  --color-destructive: oklch(60% 0.2 25);
-  --color-destructive-foreground: oklch(100% 0 0);
+  --color-destructive: #f87171;
+  --color-destructive-foreground: #251010;
 
-  --color-success: oklch(72% 0.16 150);
-  --color-success-foreground: oklch(100% 0 0);
+  --color-success: #34d399;
+  --color-success-foreground: #06251e;
 
-  --color-warning: oklch(70% 0.18 70);
-  --color-warning-foreground: oklch(16% 0.035 160);
+  --color-warning: #fbbf24;
+  --color-warning-foreground: #261b05;
 
-  --color-border: oklch(30% 0.035 158);
-  --color-input: oklch(30% 0.035 158);
-  --color-ring: oklch(75% 0.17 150);
+  --color-border: #344563;
+  --color-input: #344563;
+  --color-ring: #34d399;
 
   --radius: 0.85rem;
 
@@ -60,22 +58,22 @@
 
   --stadium-gradient: linear-gradient(
     180deg,
-    oklch(15% 0.025 160) 0%,
-    oklch(20% 0.04 158) 100%
+    #09152b 0%,
+    #192641 100%
   );
 
   /* Shadows */
   --shadow-pitch: 0 4px 20px -4px oklch(75% 0.17 150 / 0.28);
   --shadow-card: 0 4px 30px -8px oklch(0% 0 0 / 0.5);
 
-  --sidebar-background: oklch(12% 0.025 160);
-  --sidebar-foreground: oklch(97% 0.015 150);
-  --sidebar-primary: oklch(75% 0.17 150);
-  --sidebar-primary-foreground: oklch(16% 0.035 160);
-  --sidebar-accent: oklch(22% 0.035 158);
-  --sidebar-accent-foreground: oklch(97% 0.015 150);
-  --sidebar-border: oklch(25% 0.035 158);
-  --sidebar-ring: oklch(75% 0.17 150);
+  --sidebar-background: #0d1930;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: #34d399;
+  --sidebar-primary-foreground: #06251e;
+  --sidebar-accent: #192641;
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: #344563;
+  --sidebar-ring: #34d399;
 
   /* Light theme */
   --color-background-light: oklch(98% 0.012 150);
@@ -142,7 +140,7 @@ h6 {
 
 .card-premium {
   background-color: var(--color-card);
-  border: 1px solid oklch(30% 0.035 158 / 0.5);
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   box-shadow: var(--shadow-card);
 }
@@ -151,9 +149,9 @@ h6 {
   background: linear-gradient(
     135deg,
     var(--color-secondary),
-    oklch(25% 0.035 158 / 0.5)
+    var(--color-card)
   );
-  border: 1px solid oklch(30% 0.035 158 / 0.3);
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   padding: 1.5rem;
   box-shadow: var(--shadow-card);
@@ -171,7 +169,7 @@ h6 {
 
 .nav-link:hover {
   color: var(--color-foreground);
-  background-color: oklch(25% 0.035 158 / 0.5);
+  background-color: var(--color-secondary);
 }
 
 .nav-link.active {
@@ -192,17 +190,17 @@ h6 {
   color: var(--color-muted-foreground);
   font-weight: 500;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid oklch(30% 0.035 158 / 0.5);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .table-premium td {
   padding: 1rem;
-  border-bottom: 1px solid oklch(30% 0.035 158 / 0.3);
+  border-bottom: 1px solid var(--color-border);
   font-size: 0.875rem;
 }
 
 .table-premium tr:hover td {
-  background-color: oklch(25% 0.035 158 / 0.3);
+  background-color: var(--color-secondary);
 }
 
 .badge-compliant {

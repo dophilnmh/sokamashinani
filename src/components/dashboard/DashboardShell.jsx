@@ -89,12 +89,8 @@ export default function DashboardShell({ role, name, children }) {
           onClick={() => setMobileMenuOpen(false)}
           className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
             active
-              ? liveWorkspace
-                ? "bg-emerald-700 text-white"
-                : role === USER_ROLES.SYSTEM_OWNER
-                ? "bg-emerald-600/25 text-emerald-300 ring-1 ring-emerald-500/30"
-                : "bg-primary/10 text-primary"
-              : liveWorkspace ? "text-slate-400 hover:bg-slate-800 hover:text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              ? "bg-emerald-700 text-white"
+              : "text-muted-foreground hover:bg-secondary hover:text-foreground"
           }`}
         >
           <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
@@ -111,7 +107,7 @@ export default function DashboardShell({ role, name, children }) {
 
   return (
     <div className={`min-h-screen lg:grid ${liveWorkspace ? "bg-[#09152b] lg:grid-cols-[220px_minmax(0,1fr)]" : "lg:grid-cols-[264px_minmax(0,1fr)]"}`}>
-      <aside className={`sticky top-0 hidden h-screen flex-col border-r px-4 py-5 lg:flex ${liveWorkspace ? "border-[#182640] bg-[#0d1930]" : "border-border bg-card"}`}>
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-border bg-[#0d1930] px-4 py-5 lg:flex">
         <Brand
           href={dashboardPath}
           imageSize={48}
@@ -140,7 +136,7 @@ export default function DashboardShell({ role, name, children }) {
       </aside>
 
       <div className="min-w-0">
-        <header className="border-b border-border bg-card px-4 py-3 lg:hidden">
+        <header className="border-b border-border bg-[#0d1930] px-4 py-3 lg:hidden">
           <div className="flex items-center justify-between gap-3">
             <Brand
               href={dashboardPath}

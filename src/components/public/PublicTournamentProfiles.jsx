@@ -29,8 +29,8 @@ function DateStatus({ status }) {
     finished: "Finished",
   };
   const colors = {
-    upcoming: "bg-sky-500/15 text-sky-700",
-    ongoing: "bg-emerald-500/15 text-emerald-700",
+    upcoming: "bg-sky-500/15 text-sky-300",
+    ongoing: "bg-emerald-500/15 text-emerald-300",
     finished: "bg-secondary text-muted-foreground",
   };
   return (

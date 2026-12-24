@@ -156,7 +156,7 @@ export default function YouTubeBroadcastDashboard({ selectedMatch = null, onChan
   return <section className="space-y-5">
     {!compact && <header><h1 className="text-2xl font-bold">Live broadcasting</h1><p className="mt-1 text-sm text-muted-foreground">Share a YouTube or Facebook live link without sharing stream keys.</p></header>}
     {error && <p role="alert" className="rounded border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
-    {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+    {message && <p role="status" className="text-sm text-success">{message}</p>}
     {canReview && analyticsError && <p role="alert" className="text-sm text-destructive">Analytics unavailable: {analyticsError}</p>}
     {canReview && !compact && <Analytics data={analytics} />}
     {selectedMatch && <p className="text-sm">Showing broadcasts for {selectedMatch.homeTeamId?.teamName || "Home"} vs {selectedMatch.awayTeamId?.teamName || "Away"}. <button type="button" onClick={onClearMatch} className="text-emerald-300 underline">Show all broadcasts</button></p>}

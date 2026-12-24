@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { startScoreboardRefresh } from "@/app/lib/public-scoreboard.mjs";
 
-async function loadJson(path) {
-  const response = await fetch(path, { cache: "no-store" });
+async function loadJson(path, signal) {
+  const response = await fetch(path, { cache: "no-store", signal });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "This page could not be loaded.");
   return result;
@@ -215,24 +216,21 @@ export function PublicTeamPage({ teamId }) {
 
   useEffect(() => {
     let active = true;
-    loadJson(`/api/public/teams/${encodeURIComponent(teamId)}`)
-      .then((result) => {
-        if (active) setData(result);
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message);
-      });
-    return () => {
-      active = false;
-    };
+    const controller = new AbortController();
+    const stop = startScoreboardRefresh(async () => {
+      const result = await loadJson(`/api/public/teams/${encodeURIComponent(teamId)}`, controller.signal);
+      if (active) { setData(result); setError(""); }
+    }, { onError: (requestError) => { if (active && requestError.name !== "AbortError") setError(requestError.message); } });
+    return () => { active = false; stop(); controller.abort(); };
   }, [teamId]);
 
-  if (error) return <p role="alert" className="mx-auto my-10 max-w-4xl rounded-xl border border-destructive/30 p-5 text-destructive">{error}</p>;
+  if (error && !data) return <p role="alert" className="mx-auto my-10 max-w-4xl rounded-xl border border-destructive/30 p-5 text-destructive">{error}</p>;
   if (!data) return <p className="mx-auto max-w-7xl px-4 py-10 text-muted-foreground">Loading team…</p>;
 
   const { team, tournament, players } = data;
   return (
     <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Link href={`/tournaments/${tournament.id}`} className="text-sm font-semibold text-primary hover:underline">← {tournament.name}</Link>
       <header className="flex flex-col gap-5 rounded-2xl border bg-card p-6 sm:flex-row sm:items-center">
         <div className="relative grid h-28 w-28 shrink-0 place-items-center overflow-hidden rounded-2xl bg-secondary">
@@ -260,6 +258,7 @@ export function PublicTeamPage({ teamId }) {
               </div>
               <div className="space-y-1 p-4">
                 <h3 className="font-bold group-hover:text-primary">{player.fullName}</h3>
+                <p className="text-sm font-semibold">{player.goals} goals</p>
                 <p className="text-sm text-muted-foreground">{[player.playingPosition, player.nationality, player.age !== null ? `${player.age} years` : ""].filter(Boolean).join(" · ")}</p>
               </div>
             </Link>
@@ -276,24 +275,21 @@ export function PublicPlayerPage({ playerId }) {
 
   useEffect(() => {
     let active = true;
-    loadJson(`/api/public/players/${encodeURIComponent(playerId)}`)
-      .then((result) => {
-        if (active) setData(result);
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message);
-      });
-    return () => {
-      active = false;
-    };
+    const controller = new AbortController();
+    const stop = startScoreboardRefresh(async () => {
+      const result = await loadJson(`/api/public/players/${encodeURIComponent(playerId)}`, controller.signal);
+      if (active) { setData(result); setError(""); }
+    }, { onError: (requestError) => { if (active && requestError.name !== "AbortError") setError(requestError.message); } });
+    return () => { active = false; stop(); controller.abort(); };
   }, [playerId]);
 
-  if (error) return <p role="alert" className="mx-auto my-10 max-w-4xl rounded-xl border border-destructive/30 p-5 text-destructive">{error}</p>;
+  if (error && !data) return <p role="alert" className="mx-auto my-10 max-w-4xl rounded-xl border border-destructive/30 p-5 text-destructive">{error}</p>;
   if (!data) return <p className="mx-auto max-w-7xl px-4 py-10 text-muted-foreground">Loading player…</p>;
 
   const { player, team, tournament } = data;
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Link href={`/teams/${team.id}`} className="text-sm font-semibold text-primary hover:underline">← {team.name}</Link>
       <article className="overflow-hidden rounded-2xl border bg-card">
         <div className="grid md:grid-cols-[minmax(16rem,0.8fr)_1.2fr]">
@@ -307,6 +303,7 @@ export function PublicPlayerPage({ playerId }) {
               <p className="text-muted-foreground">{team.name} · #{player.jerseyNumber}</p>
             </div>
             <dl className="grid gap-4 border-y py-5 sm:grid-cols-2">
+              <div><dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Goals</dt><dd className="mt-1 font-medium">{player.goals}</dd></div>
               {player.playingPosition && <div><dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Position</dt><dd className="mt-1 font-medium">{player.playingPosition}</dd></div>}
               {player.age !== null && <div><dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Age at tournament</dt><dd className="mt-1 font-medium">{player.age}</dd></div>}
               {player.nationality && <div><dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nationality</dt><dd className="mt-1 font-medium">{player.nationality}</dd></div>}

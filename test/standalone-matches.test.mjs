@@ -13,6 +13,8 @@ import {
   standaloneClockWithSeconds,
   standaloneStatus,
   standaloneViewFilter,
+  standaloneGoalTeam,
+  validateStandaloneSubstitutions,
 } from "../src/app/lib/standalone-matches.mjs";
 import { getNairobiDayRange } from "../src/app/lib/tournament-schedule.mjs";
 
@@ -127,6 +129,28 @@ test("goal changes preserve pre-existing scores and validate exact minutes", () 
   for (const minute of ["-1", "45+0", "3.5", "1+100", "abc"]) assert.throws(() => parseGoalMinute(minute));
   assert.equal(parseMatchMinutes(0, "Break", 0, 120), 0);
   assert.throws(() => parseMatchMinutes(121, "Half", 1, 120));
+});
+
+test("own goals are credited to the opponent without changing player ownership", () => {
+  const match = { homeTeamId: "home", awayTeamId: "away", homeScore: 0, awayScore: 0 };
+  adjustStandaloneScore(match, standaloneGoalTeam(match, { teamId: "home", type: "own_goal" }), 1);
+  adjustStandaloneScore(match, standaloneGoalTeam(match, { teamId: "home", type: "penalty_goal" }), 1);
+  assert.deepEqual([match.homeScore, match.awayScore], [1, 1]);
+  assert.throws(() => standaloneGoalTeam(match, { teamId: "other", type: "own_goal" }), /not playing/);
+});
+
+test("substitution edits and deletions must preserve a valid squad history", () => {
+  const squad = {
+    starters: [{ playerId: "a" }, { playerId: "b" }],
+    bench: [{ playerId: "c" }, { playerId: "d" }],
+  };
+  const first = { playerId: "c", relatedPlayerId: "a", minute: "45+1" };
+  const second = { playerId: "d", relatedPlayerId: "c", minute: "60" };
+  assert.doesNotThrow(() => validateStandaloneSubstitutions(squad, [second, first]));
+  assert.throws(() => validateStandaloneSubstitutions(squad, [second]), /active player/);
+  assert.throws(() => validateStandaloneSubstitutions(squad, [first, { ...second, playerId: "c" }]), /unused/);
+  assert.throws(() => validateStandaloneSubstitutions(squad, [{ ...first, playerId: "other" }]), /unused/);
+  assert.throws(() => validateStandaloneSubstitutions(null, [first]), /match squad/);
 });
 
 test("today spans the Nairobi calendar day across UTC midnight", () => {

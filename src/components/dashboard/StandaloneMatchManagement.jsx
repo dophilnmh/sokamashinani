@@ -179,19 +179,42 @@ function GoalForm({ match, goal, teams, busy, onSave }) {
   const [teamId, setTeamId] = useState(goal?.teamId || match.homeTeamId?._id || "");
   const [scorerId, setScorerId] = useState(goal?.scorerId || "");
   const [assistId, setAssistId] = useState(goal?.assistId || "");
+  const [type, setType] = useState(goal?.type || "goal");
   const team = teams.find((item) => item._id === teamId);
   return (
     <form className="space-y-3" onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
-      onSave({ teamId, scorerId, assistId, minute: String(form.get("minute")).trim() });
+      onSave({ teamId, scorerId, assistId: type === "goal" ? assistId : "", type, minute: String(form.get("minute")).trim() });
     }}>
-      <label className="block space-y-1 text-sm"><span>Scoring team</span><select value={teamId} onChange={(event) => { setTeamId(event.target.value); setScorerId(""); setAssistId(""); }} className={fieldClass}>{[match.homeTeamId, match.awayTeamId].filter(Boolean).map((item) => <option key={item._id} value={item._id}>{item.teamName}</option>)}</select></label>
+      <label className="block space-y-1 text-sm"><span>Goal type</span><select value={type} onChange={(event) => setType(event.target.value)} className={fieldClass}><option value="goal">Goal</option><option value="penalty_goal">Penalty goal</option><option value="own_goal">Own goal</option></select></label>
+      <label className="block space-y-1 text-sm"><span>Player&apos;s team</span><select value={teamId} onChange={(event) => { setTeamId(event.target.value); setScorerId(""); setAssistId(""); }} className={fieldClass}>{[match.homeTeamId, match.awayTeamId].filter(Boolean).map((item) => <option key={item._id} value={item._id}>{item.teamName}</option>)}</select></label>
       <label className="block space-y-1 text-sm"><span>Scorer</span><select required value={scorerId} onChange={(event) => { setScorerId(event.target.value); if (assistId === event.target.value) setAssistId(""); }} className={fieldClass}><option value="">Select scorer</option>{team?.players.map((player) => <option key={player._id} value={player._id}>{player.firstName} {player.lastName}</option>)}</select></label>
-      <label className="block space-y-1 text-sm"><span>Assist (optional)</span><select value={assistId} onChange={(event) => setAssistId(event.target.value)} className={fieldClass}><option value="">No assist</option>{team?.players.filter((player) => player._id !== scorerId).map((player) => <option key={player._id} value={player._id}>{player.firstName} {player.lastName}</option>)}</select></label>
+      {type === "goal" && <label className="block space-y-1 text-sm"><span>Assist (optional)</span><select value={assistId} onChange={(event) => setAssistId(event.target.value)} className={fieldClass}><option value="">No assist</option>{team?.players.filter((player) => player._id !== scorerId).map((player) => <option key={player._id} value={player._id}>{player.firstName} {player.lastName}</option>)}</select></label>}
       <label className="block space-y-1 text-sm"><span>Goal minute</span><input name="minute" defaultValue={goal?.minute} required pattern={"(0|[1-9][0-9]{0,2})(\\+[1-9][0-9]?)?"} placeholder="34 or 45+2" className={fieldClass} /></label>
       {!team?.players.length && <p className="text-sm text-muted-foreground">Add players to this team before recording a goal.</p>}
       <button disabled={busy || !team?.players.length} className="rounded bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50">Save goal</button>
+    </form>
+  );
+}
+
+function SubstitutionForm({ match, substitution, busy, onSave }) {
+  const [teamId, setTeamId] = useState(substitution?.teamId || match.homeTeamId?._id || "");
+  const [incoming, setIncoming] = useState(substitution?.playerId || "");
+  const [outgoing, setOutgoing] = useState(substitution?.relatedPlayerId || "");
+  const squad = teamId === match.homeTeamId?._id ? match.homeSquad : match.awaySquad;
+  return (
+    <form className="space-y-3" onSubmit={(event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      onSave({ teamId, playerId: incoming, relatedPlayerId: outgoing, minute: String(form.get("minute")).trim() });
+    }}>
+      <label className="block space-y-1 text-sm"><span>Team</span><select value={teamId} onChange={(event) => { setTeamId(event.target.value); setIncoming(""); setOutgoing(""); }} className={fieldClass}>{[match.homeTeamId, match.awayTeamId].filter(Boolean).map((team) => <option key={team._id} value={team._id}>{team.teamName}</option>)}</select></label>
+      <label className="block space-y-1 text-sm"><span>Player coming off</span><select required value={outgoing} onChange={(event) => setOutgoing(event.target.value)} className={fieldClass}><option value="">Select player</option>{[...(squad?.starters || []), ...(squad?.bench || [])].map((player) => <option key={player.playerId} value={player.playerId}>{player.name}</option>)}</select></label>
+      <label className="block space-y-1 text-sm"><span>Player coming on</span><select required value={incoming} onChange={(event) => setIncoming(event.target.value)} className={fieldClass}><option value="">Select substitute</option>{(squad?.bench || []).map((player) => <option key={player.playerId} value={player.playerId}>{player.name}</option>)}</select></label>
+      <label className="block space-y-1 text-sm"><span>Match minute</span><input name="minute" defaultValue={substitution?.minute} required pattern={"(0|[1-9][0-9]{0,2})(\\+[1-9][0-9]?)?"} placeholder="34 or 45+2" className={fieldClass} /></label>
+      {!squad && <p className="text-sm text-muted-foreground">Select a match squad before recording substitutions.</p>}
+      <button disabled={busy || !squad} className="rounded bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50">Save substitution</button>
     </form>
   );
 }
@@ -282,7 +305,7 @@ export default function StandaloneMatchManagement({ matchId = "", compact = fals
 
   function open(next) { setError(""); setMessage(""); setDialog(next); }
   const currentMatch = dialog?.match ? matches.find((item) => item._id === dialog.match._id) || dialog.match : null;
-  const title = dialog?.type === "team" ? (dialog.team ? "Edit team" : "Register team") : dialog?.type === "match" ? (dialog.match ? "Edit match" : "Schedule match") : dialog?.type === "squad" ? "Select match squads" : dialog?.type === "card" ? (dialog.card ? "Edit card" : "Record card") : dialog?.goal ? "Edit goal" : "Record goal";
+  const title = dialog?.type === "team" ? (dialog.team ? "Edit team" : "Register team") : dialog?.type === "match" ? (dialog.match ? "Edit match" : "Schedule match") : dialog?.type === "squad" ? "Select match squads" : dialog?.type === "card" ? (dialog.card ? "Edit card" : "Record card") : dialog?.type === "substitution" ? (dialog.substitution ? "Edit substitution" : "Record substitution") : dialog?.goal ? "Edit goal" : "Record goal";
   const lastTeamPage = Math.max(0, Math.ceil(teams.length / 6) - 1);
   const visibleTeamPage = Math.min(teamPage, lastTeamPage);
   const visibleTeams = teams.slice(visibleTeamPage * 6, visibleTeamPage * 6 + 6);
@@ -300,13 +323,15 @@ export default function StandaloneMatchManagement({ matchId = "", compact = fals
       </>}
       {(category === "all" || category === "goals") && match.status !== "scheduled" && <button onClick={() => open({ type: "goal", match })} className={`${buttonClass} inline-flex items-center gap-2`}><FootballIcon className="size-4" />Record goal</button>}
       {(category === "all" || category === "cards") && match.status !== "scheduled" && <button onClick={() => open({ type: "card", match })} className={`${buttonClass} inline-flex items-center gap-2`}><CardsIcon className="size-4" />Record card</button>}
+      {(category === "all" || category === "substitutions") && match.status !== "scheduled" && <button onClick={() => open({ type: "substitution", match })} className={buttonClass}>Record substitution</button>}
     </div>;
   }
 
   function matchEvents(match, category = "all") {
     return <>
-      {(category === "all" || category === "goals") && (match.goals || []).map((goal) => <div key={goal._id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><FootballIcon className="size-4 shrink-0" /><span>{goal.minute}&apos; · {goal.scorerName}{goal.assistName ? ` (assist: ${goal.assistName})` : ""}</span><button onClick={() => open({ type: "goal", match, goal })} className={buttonClass}>Edit goal</button><button disabled={busy} onClick={() => { if (window.confirm("Remove this goal and adjust the score?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "delete_goal", goalId: goal._id }, "Goal removed."); }} className={buttonClass}>Delete goal</button></div>)}
+      {(category === "all" || category === "goals") && (match.goals || []).map((goal) => <div key={goal._id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><FootballIcon className="size-4 shrink-0" /><span>{goal.minute}&apos; · {goal.scorerName}{goal.type === "own_goal" ? " (own goal)" : goal.type === "penalty_goal" ? " (penalty)" : ""}{goal.assistName ? ` (assist: ${goal.assistName})` : ""}{goal.type !== "own_goal" ? ` · ${match.goals.filter((item) => item.scorerId === goal.scorerId && item.type !== "own_goal").length} match goals` : ""}</span><button onClick={() => open({ type: "goal", match, goal })} className={buttonClass}>Edit goal</button><button disabled={busy} onClick={() => { if (window.confirm("Remove this goal and adjust the score?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "delete_goal", goalId: goal._id }, "Goal removed."); }} className={buttonClass}>Delete goal</button></div>)}
       {(category === "all" || category === "cards") && (match.cards || []).map((card) => <div key={card._id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><CardsIcon className="size-4 shrink-0" /><span>{card.minute}&apos; · {card.playerName} · {card.type === "yellow_card" ? "Yellow card" : "Red card"}</span><button onClick={() => open({ type: "card", match, card })} className={buttonClass}>Edit card</button><button disabled={busy} onClick={() => { if (window.confirm("Remove this card?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "delete_card", cardId: card._id }, "Card removed."); }} className={buttonClass}>Delete card</button></div>)}
+      {(category === "all" || category === "substitutions") && (match.substitutions || []).map((item) => <div key={item._id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><span>{item.minute}&apos; · {item.playerName} replaces {item.relatedPlayerName}</span><button onClick={() => open({ type: "substitution", match, substitution: item })} className={buttonClass}>Edit substitution</button><button disabled={busy} onClick={() => { if (window.confirm("Remove this substitution?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "delete_substitution", substitutionId: item._id }, "Substitution removed."); }} className={buttonClass}>Delete substitution</button></div>)}
     </>;
   }
 
@@ -344,20 +369,20 @@ export default function StandaloneMatchManagement({ matchId = "", compact = fals
       <section id="matches" className="overflow-hidden rounded-xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 p-4"><h2 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" /> {compact ? "Match controls" : "Matches"}</h2>{!compact && <div className="flex gap-2">{matchId && <Link href="/owner/standalone-matches#matches" className={buttonClass}>Show recent matches</Link>}<button onClick={() => open({ type: "match" })} className={buttonClass}>Schedule match</button></div>}</div>
         {compact ? matches.map((match) => <div key={match._id} className="space-y-4 p-4">
-          <MatchControlNavigation value={controlTab} onChange={setControlTab} />
+          <MatchControlNavigation value={controlTab} onChange={setControlTab} substitutions />
           {controlTab !== "events" && matchActions(match, controlTab)}
           {controlTab !== "match" && <div>
-            <h3 className="mb-2 font-semibold">{controlTab === "goals" ? "Goals" : controlTab === "cards" ? "Cards" : "Match events"}</h3>
-            {(controlTab === "goals" ? match.goals?.length : controlTab === "cards" ? match.cards?.length : match.goals?.length || match.cards?.length)
+            <h3 className="mb-2 font-semibold">{controlTab === "goals" ? "Goals" : controlTab === "cards" ? "Cards" : controlTab === "substitutions" ? "Substitutions" : "Match events"}</h3>
+            {(controlTab === "goals" ? match.goals?.length : controlTab === "cards" ? match.cards?.length : controlTab === "substitutions" ? match.substitutions?.length : match.goals?.length || match.cards?.length || match.substitutions?.length)
               ? matchEvents(match, controlTab === "events" ? "all" : controlTab)
-              : <p className="text-sm text-muted-foreground">No {controlTab === "goals" ? "goals" : controlTab === "cards" ? "cards" : "goals or cards"} recorded.</p>}
+              : <p className="text-sm text-muted-foreground">No {controlTab === "goals" ? "goals" : controlTab === "cards" ? "cards" : controlTab === "substitutions" ? "substitutions" : "match events"} recorded.</p>}
             {match.status === "scheduled" && controlTab !== "events" && <p className="mt-2 text-sm text-muted-foreground">Events can be recorded after kickoff.</p>}
           </div>}
         </div>) : <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-sm">
           <thead className="bg-secondary text-muted-foreground"><tr><th className="p-3">Match</th><th className="p-3">Date &amp; time</th><th className="p-3">Venue</th><th className="p-3">Status</th><th className="p-3">Actions</th></tr></thead>
           <tbody>{matches.map((match) => <Fragment key={match._id}>
             <tr className="border-t align-top"><td className="p-3 font-medium">{match.homeTeamId?.teamName} {match.homeScore} – {match.awayScore} {match.awayTeamId?.teamName}</td><td className="p-3">{new Date(match.kickoffAt).toLocaleString()}</td><td className="p-3">{match.venue}</td><td className="p-3"><MatchStatus match={match} now={now} standalone className="text-xs font-bold tabular-nums" /></td><td className="p-3">{matchActions(match)}</td></tr>
-            {(match.goals?.length > 0 || match.cards?.length > 0) && <tr><td colSpan={5} className="px-3 pb-3">{matchEvents(match)}</td></tr>}
+            {(match.goals?.length > 0 || match.cards?.length > 0 || match.substitutions?.length > 0) && <tr><td colSpan={5} className="px-3 pb-3">{matchEvents(match)}</td></tr>}
           </Fragment>)}</tbody>
         </table></div>}
         {!matches.length && <p className="p-4 text-sm text-muted-foreground">No matches scheduled.</p>}
@@ -365,13 +390,14 @@ export default function StandaloneMatchManagement({ matchId = "", compact = fals
       </section>
       <Dialog open={Boolean(dialog)} onOpenChange={(openState) => { if (!openState && !busy) setDialog(null); }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{dialog?.type === "team" ? "Enter the team, location and players." : dialog?.type === "match" ? "Configure the fixture and match timing." : dialog?.type === "squad" ? "Choose the players for each side of this match." : dialog?.type === "card" ? "Choose the player, card and match minute." : "Choose the scorer, optional assist and exact match minute."}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{dialog?.type === "team" ? "Enter the team, location and players." : dialog?.type === "match" ? "Configure the fixture and match timing." : dialog?.type === "squad" ? "Choose the players for each side of this match." : dialog?.type === "card" ? "Choose the player, card and match minute." : dialog?.type === "substitution" ? "Choose the squad players and match minute." : "Choose the scorer, optional assist and exact match minute."}</DialogDescription></DialogHeader>
           {error && <p role="alert" className="rounded border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
           {dialog?.type === "team" && <TeamForm team={dialog.team} formations={formations} busy={busy} onSave={(data, badge) => perform(dialog.team ? `/api/owner/standalone-teams/${dialog.team._id}` : "/api/owner/standalone-teams", dialog.team ? "PATCH" : "POST", data, "Team saved.", badge)} />}
           {dialog?.type === "match" && <MatchForm match={dialog.match} teams={teams} busy={busy} onSave={(data) => perform(dialog.match ? `/api/owner/standalone-matches/${dialog.match._id}` : "/api/owner/standalone-matches", dialog.match ? "PATCH" : "POST", dialog.match ? { ...data, action: "edit" } : data, "Match saved.")} />}
           {dialog?.type === "squad" && currentMatch && <SquadForm match={currentMatch} teams={teams} busy={busy} onSave={(data) => perform(`/api/owner/standalone-matches/${currentMatch._id}`, "PATCH", { ...data, action: "set_squads" }, "Match squads saved.")} />}
           {dialog?.type === "goal" && currentMatch && <GoalForm match={currentMatch} goal={dialog.goal} teams={teams} busy={busy} onSave={(data) => perform(`/api/owner/standalone-matches/${currentMatch._id}`, "PATCH", { ...data, action: dialog.goal ? "edit_goal" : "add_goal", ...(dialog.goal ? { goalId: dialog.goal._id } : {}) }, "Goal saved.")} />}
           {dialog?.type === "card" && currentMatch && <CardForm match={currentMatch} card={dialog.card} teams={teams} busy={busy} onSave={(data) => perform(`/api/owner/standalone-matches/${currentMatch._id}`, "PATCH", { ...data, action: dialog.card ? "edit_card" : "add_card", ...(dialog.card ? { cardId: dialog.card._id } : {}) }, "Card saved.")} />}
+          {dialog?.type === "substitution" && currentMatch && <SubstitutionForm match={currentMatch} substitution={dialog.substitution} busy={busy} onSave={(data) => perform(`/api/owner/standalone-matches/${currentMatch._id}`, "PATCH", { ...data, action: dialog.substitution ? "edit_substitution" : "add_substitution", ...(dialog.substitution ? { substitutionId: dialog.substitution._id } : {}) }, "Substitution saved.")} />}
         </DialogContent>
       </Dialog>
     </section>

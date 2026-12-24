@@ -22,6 +22,7 @@ const matchEventSchema = new mongoose.Schema(
         "resumed",
         "goal",
         "own_goal",
+        "penalty_goal",
         "penalty_scored",
         "penalty_missed",
         "yellow_card",

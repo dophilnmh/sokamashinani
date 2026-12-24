@@ -48,6 +48,7 @@ export async function GET(_request, { params }) {
         goals: (match.goals || []).map((goal) => ({
           _id: goal._id,
           team: String(goal.teamId) === String(match.homeTeamId?._id) ? "home" : "away",
+          type: goal.type || "goal",
           scorerName: goal.scorerName,
           assistName: goal.assistName,
           minute: goal.minute,
@@ -58,6 +59,13 @@ export async function GET(_request, { params }) {
           playerName: card.playerName,
           type: card.type,
           minute: card.minute,
+        })),
+        substitutions: (match.substitutions || []).map((item) => ({
+          _id: item._id,
+          team: String(item.teamId) === String(match.homeTeamId?._id) ? "home" : "away",
+          playerName: item.playerName,
+          relatedPlayerName: item.relatedPlayerName,
+          minute: item.minute,
         })),
         ...standaloneClock(match),
       },

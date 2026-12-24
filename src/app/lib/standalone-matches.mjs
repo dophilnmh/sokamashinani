@@ -75,6 +75,36 @@ export function adjustStandaloneScore(match, teamId, difference) {
   match[field] = parseScore(match[field] + difference);
 }
 
+export function standaloneGoalTeam(match, goal) {
+  const teamId = String(goal.teamId);
+  if (![String(match.homeTeamId), String(match.awayTeamId)].includes(teamId)) {
+    throw new ApiError(400, "Goal team is not playing this match.");
+  }
+  if (goal.type !== "own_goal") return goal.teamId;
+  return teamId === String(match.homeTeamId) ? match.awayTeamId : match.homeTeamId;
+}
+
+export function validateStandaloneSubstitutions(squad, substitutions) {
+  if (!squad) throw new ApiError(409, "Select a match squad before recording substitutions.");
+  const active = new Set(squad.starters.map((player) => String(player.playerId)));
+  const bench = new Set(squad.bench.map((player) => String(player.playerId)));
+  const used = new Set();
+  const ordered = substitutions.map((substitution, index) => {
+    const [minute, added = "0"] = parseGoalMinute(substitution.minute).split("+");
+    return { substitution, order: Number(minute) * 100 + Number(added), index };
+  }).sort((a, b) => a.order - b.order || a.index - b.index);
+  for (const { substitution } of ordered) {
+    const incoming = String(substitution.playerId);
+    const outgoing = String(substitution.relatedPlayerId);
+    if (!active.has(outgoing) || !bench.has(incoming) || active.has(incoming) || used.has(incoming)) {
+      throw new ApiError(409, "Substitutions must leave an active player and bring on an unused match-squad substitute. Check later substitutions before editing or deleting.");
+    }
+    active.delete(outgoing);
+    active.add(incoming);
+    used.add(incoming);
+  }
+}
+
 export function standaloneViewFilter(view, now = new Date()) {
   if (view === "previous") return {
     $or: [

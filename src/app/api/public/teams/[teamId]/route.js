@@ -9,6 +9,7 @@ import {
   serializePublicTournament,
 } from "@/app/lib/public-tournament";
 import { isValidObjectId } from "@/app/lib/authz";
+import { getPublicGoalCounts } from "@/app/lib/public-match";
 
 export async function GET(_request, { params }) {
   try {
@@ -31,6 +32,7 @@ export async function GET(_request, { params }) {
       .sort({ jerseyNumber: 1, fullName: 1 })
       .lean();
     const referenceDate = tournament.startDate || new Date();
+    const goals = await getPublicGoalCounts(tournament._id, players.map(({ _id }) => _id));
 
     return NextResponse.json(
       {
@@ -49,6 +51,7 @@ export async function GET(_request, { params }) {
           photoUrl: player.photoUrl || "",
           jerseyNumber: player.jerseyNumber,
           playingPosition: player.playingPosition || "",
+          goals: goals.get(String(player._id)) || 0,
           nationality: player.nationality || "",
           biography: player.biography || "",
           age: ageAtDate(player.dateOfBirth, referenceDate),

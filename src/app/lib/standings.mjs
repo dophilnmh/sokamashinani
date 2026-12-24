@@ -125,8 +125,8 @@ export function calculateStandings(teams, matches, events = [], rules = {}) {
       appearances: new Set(),
       cleanSheets: 0,
     };
-    if (event.type === "goal" || event.type === "own_goal") {
-      if (event.type === "goal") stats.goals += 1;
+    if (event.type === "goal" || event.type === "penalty_goal") {
+      stats.goals += 1;
     } else if (event.type === "yellow_card") {
       stats.yellowCards += 1;
     } else if (event.type === "red_card") {

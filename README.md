@@ -156,14 +156,18 @@ Owners can edit teams, schedule and reschedule matches, and delete scheduled
 matches; teams used by matches cannot be deleted. Matches automatically
 advance through configurable halves, stoppage time and the half-time break.
 Owners record or correct goals with their scorer, optional assist and match
-minute, and end matches manually. Existing scores entered before goal tracking
+minute, including penalty goals and own goals, and end matches manually. Selected
+match squads are required for substitutions; corrections cannot invalidate later
+substitutions. Existing scores entered before goal tracking
 are retained. Standalone matches do not contribute to tournament standings.
 
 The public scoreboard defaults to all matches scheduled for today in the
 Africa/Nairobi calendar day. It displays a kickoff countdown or the live match
 clock with seconds. While the page is visible, it refreshes match data and open
 match details about every 2 seconds, and refreshes again when the page becomes
-visible. Match rows expand in place to show goals, cards and available lineups. Owners can record and
+visible. Match rows expand into info, summary, lineup and head-to-head tabs.
+Head-to-head history uses the same registered teams, so tournament teams from
+different registrations are not automatically merged. Owners can record and
 correct yellow and red cards for standalone matches. Tournament lineups appear
 only after the match sheet is confirmed. The match clock is calculated
 from kickoff and configured durations; adjust kickoff if play starts late.

@@ -21,12 +21,12 @@ export async function GET(_request, { params }) {
       status: { $in: ["approved", "active", "published", "completed"] },
     }).lean();
     if (!tournament) throw new ApiError(404, "Tournament not found.");
-    const [teams, matches, events] = await Promise.all([
+    const [teams, matches, allEvents] = await Promise.all([
       Team.find({ tournamentId: tournament._id, status: "approved" })
         .select("_id teamName logoUrl groupCode")
         .sort({ teamName: 1 })
         .lean(),
-      Match.find({ tournamentId: tournament._id })
+      Match.find({ tournamentId: tournament._id, published: true })
         .populate("homeLineup.starters", "playingPosition")
         .populate("awayLineup.starters", "playingPosition")
         .lean(),
@@ -34,6 +34,8 @@ export async function GET(_request, { params }) {
         .select("matchId type teamId playerId assistPlayerId voidedAt")
         .lean(),
     ]);
+    const publicMatchIds = new Set(matches.map(({ _id }) => String(_id)));
+    const events = allEvents.filter(({ matchId }) => publicMatchIds.has(String(matchId)));
     const result = calculateStandings(
       teams,
       matches,

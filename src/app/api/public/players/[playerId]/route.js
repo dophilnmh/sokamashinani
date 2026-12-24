@@ -9,6 +9,7 @@ import {
   serializePublicTournament,
 } from "@/app/lib/public-tournament";
 import { isValidObjectId } from "@/app/lib/authz";
+import { getPublicGoalCounts } from "@/app/lib/public-match";
 
 export async function GET(_request, { params }) {
   try {
@@ -30,6 +31,7 @@ export async function GET(_request, { params }) {
       findPublicTournament(player.tournamentId),
     ]);
     if (!team || !tournament) throw new ApiError(404, "Player not found.");
+    const goals = await getPublicGoalCounts(tournament._id, [player._id]);
 
     return NextResponse.json(
       {
@@ -39,6 +41,7 @@ export async function GET(_request, { params }) {
           photoUrl: player.photoUrl || "",
           jerseyNumber: player.jerseyNumber,
           playingPosition: player.playingPosition || "",
+          goals: goals.get(String(player._id)) || 0,
           nationality: player.nationality || "",
           biography: player.biography || "",
           age: ageAtDate(player.dateOfBirth, tournament.startDate || new Date()),

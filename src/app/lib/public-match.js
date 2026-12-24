@@ -8,6 +8,23 @@ import {
 } from "@/app/lib/match-logic.mjs";
 import { ApiError } from "@/app/lib/api";
 
+export async function getPublicGoalCounts(tournamentId, playerIds) {
+  if (!playerIds.length) return new Map();
+  const matches = await Match.find({ tournamentId, published: true }).select("_id").lean();
+  const events = await MatchEvent.find({
+    matchId: { $in: matches.map(({ _id }) => _id) },
+    playerId: { $in: playerIds },
+    type: { $in: ["goal", "penalty_goal"] },
+    voidedAt: { $exists: false },
+  }).select("playerId").lean();
+  const counts = new Map();
+  for (const event of events) {
+    const id = String(event.playerId);
+    counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  return counts;
+}
+
 export function serializePublicEvent(event) {
   const {
     _id,
@@ -74,7 +91,7 @@ export async function getPublicMatchState(matchId, { includeEvents = true } = {}
       : [],
     MatchEvent.find({
       matchId: match._id,
-      type: { $in: ["goal", "own_goal"] },
+      type: { $in: ["goal", "own_goal", "penalty_goal"] },
       voidedAt: { $exists: false },
     })
       .select("type creditedTeamId voidedAt")

@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const goalSchema = new mongoose.Schema({
   teamId: { type: mongoose.Schema.Types.ObjectId, ref: "StandaloneTeam", required: true },
+  type: { type: String, enum: ["goal", "penalty_goal", "own_goal"], default: "goal" },
   scorerId: { type: mongoose.Schema.Types.ObjectId, required: true },
   scorerName: { type: String, required: true, maxlength: 161 },
   assistId: { type: mongoose.Schema.Types.ObjectId },
@@ -14,6 +15,15 @@ const cardSchema = new mongoose.Schema({
   playerId: { type: mongoose.Schema.Types.ObjectId, required: true },
   playerName: { type: String, required: true, maxlength: 161 },
   type: { type: String, enum: ["yellow_card", "red_card"], required: true },
+  minute: { type: String, required: true, maxlength: 6 },
+});
+
+const substitutionSchema = new mongoose.Schema({
+  teamId: { type: mongoose.Schema.Types.ObjectId, ref: "StandaloneTeam", required: true },
+  playerId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  playerName: { type: String, required: true, maxlength: 161 },
+  relatedPlayerId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  relatedPlayerName: { type: String, required: true, maxlength: 161 },
   minute: { type: String, required: true, maxlength: 6 },
 });
 
@@ -42,6 +52,7 @@ const matchSchema = new mongoose.Schema({
   awaySquad: { type: squadSchema, default: null },
   goals: { type: [goalSchema], default: [], validate: [(goals) => goals.length <= 200, "Too many goals."] },
   cards: { type: [cardSchema], default: [], validate: [(cards) => cards.length <= 100, "Too many cards."] },
+  substitutions: { type: [substitutionSchema], default: [], validate: [(items) => items.length <= 80, "Too many substitutions."] },
   homeScore: { type: Number, default: 0, min: 0, max: 999 },
   awayScore: { type: Number, default: 0, min: 0, max: 999 },
   completedAt: { type: Date, default: null },

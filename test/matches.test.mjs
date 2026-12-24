@@ -15,9 +15,37 @@ import {
   calculateMatchScore,
   calculatePenaltyScore,
   detectSchedulingConflicts,
+  getMatchPlayersOnPitch,
 } from "../src/app/lib/match-logic.mjs";
 import { validateMatchRules } from "../src/app/lib/match-rules.mjs";
 import { calculateStandings } from "../src/app/lib/standings.mjs";
+
+test("repeated goals and match penalties count separately from own goals and shootouts", () => {
+  const events = [
+    { matchId: "m", type: "goal", playerId: "p", creditedTeamId: "home", minute: 10 },
+    { matchId: "m", type: "goal", playerId: "p", creditedTeamId: "home", minute: 25 },
+    { matchId: "m", type: "penalty_goal", playerId: "p", creditedTeamId: "home", minute: 50 },
+    { matchId: "m", type: "own_goal", playerId: "p", creditedTeamId: "away", minute: 70 },
+    { matchId: "m", type: "penalty_scored", playerId: "p", teamId: "home", minute: 90 },
+    { matchId: "m", type: "goal", playerId: "p", creditedTeamId: "home", voidedAt: new Date() },
+  ];
+  assert.deepEqual(calculateMatchScore(events, "home", "away"), { homeScore: 3, awayScore: 1 });
+  assert.deepEqual(calculatePenaltyScore(events, "home", "away"), { homeScore: 1, awayScore: 0 });
+  assert.equal(calculateStandings([], [], events).playerStats[0].goals, 3);
+});
+
+test("substitution choices follow the confirmed lineup and active event history", () => {
+  const lineup = { starters: [{ _id: "a" }, { _id: "b" }], substitutes: [{ _id: "c" }, { _id: "d" }] };
+  const events = [
+    { type: "substitution", teamId: "home", playerId: { _id: "c" }, relatedPlayerId: { _id: "a" } },
+    { type: "red_card", teamId: "home", playerId: { _id: "b" } },
+    { type: "substitution", teamId: "home", playerId: "d", relatedPlayerId: "c", voidedAt: new Date() },
+    { type: "red_card", teamId: "away", playerId: "c" },
+  ];
+  const { active, used } = getMatchPlayersOnPitch(lineup, events, "home");
+  assert.deepEqual([...active], ["c"]);
+  assert.deepEqual([...used], ["c"]);
+});
 
 test("formats live and paused match seconds as a clock", () => {
   assert.equal(formatElapsedClock(0), "0:00");

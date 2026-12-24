@@ -82,10 +82,20 @@ export default function StandaloneMatchCentre({ matchId }) {
         {match.goals.length ? <ol className="mt-2 space-y-2">{match.goals.map((goal) => (
           <li key={goal._id} className="flex items-center gap-3 text-sm">
             <strong>{goal.minute}&apos;</strong>
-            <span>{goal.scorerName}{goal.assistName ? ` (assist: ${goal.assistName})` : ""}</span>
+            <span>{goal.scorerName}{goal.type === "own_goal" ? " (own goal)" : goal.type === "penalty_goal" ? " (penalty)" : ""}{goal.assistName ? ` (assist: ${goal.assistName})` : ""}</span>
             <span className="ml-auto text-muted-foreground">{goal.team === "home" ? match.home?.name : match.away?.name}</span>
           </li>
         ))}</ol> : <p className="mt-2 text-sm text-muted-foreground">No goal details recorded.</p>}
+      </section>
+      <section className="rounded-lg border p-4">
+        <h2 className="font-semibold">Substitutions</h2>
+        {match.substitutions?.length ? <ol className="mt-2 space-y-2">{match.substitutions.map((item) => (
+          <li key={item._id} className="flex items-center gap-3 text-sm">
+            <strong>{item.minute}&apos;</strong>
+            <span>{item.playerName} replaces {item.relatedPlayerName}</span>
+            <span className="ml-auto text-muted-foreground">{item.team === "home" ? match.home?.name : match.away?.name}</span>
+          </li>
+        ))}</ol> : <p className="mt-2 text-sm text-muted-foreground">No substitutions recorded.</p>}
       </section>
       <section className="rounded-lg border p-4">
         <h2 className="font-semibold">Cards</h2>

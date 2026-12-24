@@ -5,7 +5,7 @@ import connect from "@/app/utils/db";
 import { apiErrorResponse, ApiError, readJson } from "@/app/lib/api";
 import { isValidObjectId, requireRole } from "@/app/lib/authz";
 import { USER_ROLES } from "@/app/lib/roles";
-import { adjustStandaloneScore, parseCardType, parseGoalMinute, standaloneStatus } from "@/app/lib/standalone-matches.mjs";
+import { adjustStandaloneScore, parseCardType, parseGoalMinute, standaloneGoalTeam, standaloneStatus, validateStandaloneSubstitutions } from "@/app/lib/standalone-matches.mjs";
 import { parseMatchInput } from "@/app/lib/standalone-match-input";
 import { assertSquadEditable, parseStandaloneSquad } from "@/app/lib/standalone-squad.mjs";
 import { writeAuditLog } from "@/app/lib/audit";
@@ -22,19 +22,47 @@ async function loadTeam(match, teamId) {
 
 async function goalData(match, body) {
   const team = await loadTeam(match, body.teamId);
+  const type = body.type || "goal";
+  if (!["goal", "penalty_goal", "own_goal"].includes(type)) throw new ApiError(400, "Choose a valid goal type.");
   const scorer = team.players.find((player) => String(player._id) === String(body.scorerId).toLowerCase());
   const assist = body.assistId ? team.players.find((player) => String(player._id) === String(body.assistId).toLowerCase()) : null;
-  if (!scorer || (body.assistId && !assist) || (assist && String(assist._id) === String(scorer._id))) {
+  if (!scorer || (body.assistId && !assist) || (assist && (type !== "goal" || String(assist._id) === String(scorer._id)))) {
     throw new ApiError(400, "Choose a scorer and an optional different assistant from that team.");
   }
   return {
     teamId: team._id,
+    type,
     scorerId: scorer._id,
     scorerName: `${scorer.firstName} ${scorer.lastName}`,
     assistId: assist?._id || null,
     assistName: assist ? `${assist.firstName} ${assist.lastName}` : "",
     minute: parseGoalMinute(body.minute),
   };
+}
+
+function substitutionData(match, body) {
+  const teamId = String(body.teamId || "").toLowerCase();
+  const squad = teamId === String(match.homeTeamId) ? match.homeSquad
+    : teamId === String(match.awayTeamId) ? match.awaySquad : null;
+  if (!squad) throw new ApiError(400, "Choose a match team with a selected squad.");
+  const incoming = squad.bench.find((player) => String(player.playerId) === String(body.playerId).toLowerCase());
+  const outgoing = [...squad.starters, ...squad.bench].find((player) => String(player.playerId) === String(body.relatedPlayerId).toLowerCase());
+  if (!incoming || !outgoing) throw new ApiError(400, "Choose players from the selected match squad.");
+  return {
+    teamId,
+    playerId: incoming.playerId,
+    playerName: incoming.name,
+    relatedPlayerId: outgoing.playerId,
+    relatedPlayerName: outgoing.name,
+    minute: parseGoalMinute(body.minute),
+  };
+}
+
+function assertSubstitutionsValid(match, substitutions) {
+  for (const [teamId, squad] of [[match.homeTeamId, match.homeSquad], [match.awayTeamId, match.awaySquad]]) {
+    const teamEvents = substitutions.filter((event) => String(event.teamId) === String(teamId));
+    if (teamEvents.length) validateStandaloneSubstitutions(squad, teamEvents);
+  }
 }
 
 async function cardData(match, body) {
@@ -64,7 +92,7 @@ export async function PATCH(request, { params }) {
       const changingTeams = String(match.homeTeamId) !== String(data.homeTeamId).toLowerCase() ||
         String(match.awayTeamId) !== String(data.awayTeamId).toLowerCase();
       if (changingTeams && status !== "scheduled") throw new ApiError(409, "Teams cannot be changed after kickoff.");
-      if ((match.homeScore || match.awayScore || match.cards.length) && data.kickoffAt > new Date()) {
+      if ((match.homeScore || match.awayScore || match.cards.length || match.substitutions.length) && data.kickoffAt > new Date()) {
         throw new ApiError(409, "A match with recorded scores or cards cannot be moved to a future kickoff.");
       }
       const teams = await StandaloneTeam.find({ _id: { $in: [data.homeTeamId, data.awayTeamId] }, deletedAt: null }).select("county subCounty").lean();
@@ -94,13 +122,13 @@ export async function PATCH(request, { params }) {
       if (body.action !== "add_goal" && !existing) throw new ApiError(404, "Goal not found.");
       if (body.action === "add_goal" && match.goals.length >= 200) throw new ApiError(400, "A match cannot have more than 200 recorded goals.");
       const data = body.action === "delete_goal" ? null : await goalData(match, body);
-      if (existing) adjustStandaloneScore(match, existing.teamId, -1);
+      if (existing) adjustStandaloneScore(match, standaloneGoalTeam(match, existing), -1);
       if (body.action === "delete_goal") {
         existing.deleteOne();
       } else {
         if (existing) existing.set(data);
         else match.goals.push(data);
-        adjustStandaloneScore(match, data.teamId, 1);
+        adjustStandaloneScore(match, standaloneGoalTeam(match, data), 1);
       }
     } else if (["add_card", "edit_card", "delete_card"].includes(body.action)) {
       if (status === "scheduled") throw new ApiError(409, "Cards cannot be recorded before kickoff.");
@@ -109,6 +137,21 @@ export async function PATCH(request, { params }) {
       if (body.action === "add_card" && match.cards.length >= 100) throw new ApiError(400, "A match cannot have more than 100 cards.");
       if (body.action === "delete_card") {
         existing.deleteOne();
+      } else if (["add_substitution", "edit_substitution", "delete_substitution"].includes(body.action)) {
+        if (status === "scheduled") throw new ApiError(409, "Substitutions cannot be recorded before kickoff.");
+        if (body.action !== "add_substitution" && !isValidObjectId(body.substitutionId)) throw new ApiError(400, "Choose a valid substitution.");
+        const existing = body.action === "add_substitution" ? null : match.substitutions.id(body.substitutionId);
+        if (body.action !== "add_substitution" && !existing) throw new ApiError(404, "Substitution not found.");
+        if (body.action === "add_substitution" && match.substitutions.length >= 80) throw new ApiError(400, "A match cannot have more than 80 substitutions.");
+        const data = body.action === "delete_substitution" ? null : substitutionData(match, body);
+        const next = match.substitutions.flatMap((item) =>
+          existing && item._id.equals(existing._id) ? (data ? [data] : []) : [item.toObject()]
+        );
+        if (!existing && data) next.push(data);
+        assertSubstitutionsValid(match, next);
+        if (body.action === "delete_substitution") existing.deleteOne();
+        else if (existing) existing.set(data);
+        else match.substitutions.push(data);
       } else {
         const data = await cardData(match, body);
         if (existing) existing.set(data);
@@ -135,7 +178,7 @@ export async function DELETE(_request, { params }) {
     await connect();
     const match = await StandaloneMatch.findOneAndDelete({
       _id: matchId, completedAt: null, kickoffAt: { $gt: new Date() },
-      homeScore: 0, awayScore: 0, "goals.0": { $exists: false }, "cards.0": { $exists: false },
+      homeScore: 0, awayScore: 0, "goals.0": { $exists: false }, "cards.0": { $exists: false }, "substitutions.0": { $exists: false },
     });
     if (!match) throw new ApiError(409, "Only scheduled matches without scores or goals can be deleted.");
     await writeAuditLog({ actorId: actor._id, actorRole: actor.role, action: "standalone_match.deleted", resourceType: "standalone_match", resourceId: matchId });

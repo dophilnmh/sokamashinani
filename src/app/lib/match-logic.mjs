@@ -1,7 +1,30 @@
 import { calculateElapsedSeconds, formatMatchTime } from "./match-clock.mjs";
 
 const NON_PLAYING_STATUSES = new Set(["bye", "postponed", "abandoned"]);
-const GOAL_EVENTS = new Set(["goal", "own_goal"]);
+const GOAL_EVENTS = new Set(["goal", "own_goal", "penalty_goal"]);
+
+function playerId(value) {
+  return String(value?._id || value || "");
+}
+
+export function getMatchPlayersOnPitch(lineup, events, teamId) {
+  const active = new Set((lineup?.starters || []).filter(Boolean).map(playerId));
+  const used = new Set();
+  for (const event of events) {
+    if (event.voidedAt || playerId(event.teamId) !== playerId(teamId)) continue;
+    if (event.type === "substitution") {
+      active.delete(playerId(event.relatedPlayerId));
+      const incoming = playerId(event.playerId);
+      if (incoming) {
+        active.add(incoming);
+        used.add(incoming);
+      }
+    } else if (event.type === "red_card" && event.playerId) {
+      active.delete(playerId(event.playerId));
+    }
+  }
+  return { active, used };
+}
 
 function normalizedVenue(value) {
   return String(value || "").trim().normalize("NFKC").toLowerCase();

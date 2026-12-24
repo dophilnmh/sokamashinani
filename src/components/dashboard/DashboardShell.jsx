@@ -47,6 +47,7 @@ const roleNavigation = {
   ],
   [USER_ROLES.TOURNAMENT_ORGANIZER]: [
     ["/organizer", "Organizations & tournaments", Building2],
+    ["/organizer/live", "Live broadcasting", Radio],
     ["/organizer/highlights", "Sports highlights", Radio],
     ["/organizer/broadcasters", "Tournament broadcasters", Radio],
   ],

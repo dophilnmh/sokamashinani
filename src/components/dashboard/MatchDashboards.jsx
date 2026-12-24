@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CardsIcon, FootballIcon, MatchControlNavigation } from "@/components/dashboard/MatchIcons";
 import MatchStatus, { useMatchNow } from "@/components/MatchStatus";
 import { getMatchPlayersOnPitch } from "@/app/lib/match-logic.mjs";
 import { startScoreboardRefresh } from "@/app/lib/public-scoreboard.mjs";
+import YouTubeMatchBroadcast from "@/components/live/YouTubeMatchBroadcast";
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -706,6 +708,11 @@ export function PublicMatchCentre({ matchId }) {
         <Link href={`/tournaments/${tournament._id}/matches`} className="text-sm text-primary underline">Fixtures</Link>
       </header>
       <div className="rounded-xl border p-6 text-center">
+        <div className="mb-3 flex items-center justify-center gap-8">
+          {[match.homeTeam, match.awayTeam].map((team, index) => team?.logoUrl
+            ? <Image key={team._id || index} src={team.logoUrl} alt={`${team.teamName} badge`} width={48} height={48} className="h-12 w-12 object-contain" />
+            : <span key={team?._id || index} className="text-sm font-semibold">{team?.teamName || "Team"}</span>)}
+        </div>
         <p className="text-4xl font-black tabular-nums">{scoreHome} – {scoreAway}</p>
         {(match.status === "penalty_shootout" ||
           match.penaltyScore?.homeScore > 0 ||
@@ -717,6 +724,7 @@ export function PublicMatchCentre({ matchId }) {
         <MatchStatus match={match} now={now} receivedAt={receivedAt} className="mt-2 block text-lg font-bold tabular-nums" />
         {match.clock.injuryTimeMinutes > 0 && <p className="text-sm text-muted-foreground">Injury time announced: +{match.clock.injuryTimeMinutes}</p>}
       </div>
+      <YouTubeMatchBroadcast matchId={matchId} />
       {error && <p role="status" className="text-xs text-muted-foreground">{error}</p>}
       <section>
         <h2 className="text-lg font-semibold">Match events</h2>

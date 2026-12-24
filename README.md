@@ -181,6 +181,20 @@ Selected player names are preserved with the match if the team roster changes.
 Unlike tournament rosters, standalone players do not go through the tournament
 player verification workflow.
 
+### YouTube live broadcasts
+
+Organizers, authorized broadcasters and system owners can submit YouTube Live
+links for published tournament matches. The owner approves and publishes each
+request separately. The public match centre displays verified live videos and
+available replays; upcoming broadcasts are announced without claiming they are
+live. The app normally caches YouTube status for one minute per broadcast and
+fails closed when verification is unavailable. Set `YOUTUBE_API_KEY` on the
+server for verification. Videos must be public or unlisted and embeddable.
+
+YouTube broadcasts are free only because viewers can watch on YouTube directly.
+Existing Mux streaming and its paid access remain unchanged. The YouTube flow
+does not ask for or store broadcaster streaming keys.
+
 ## Phase 5: YouTube match highlights
 
 Approved sports-media users and authorized tournament organizers can submit

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { TeamFormation } from "@/components/public/StandaloneMatchCentre";
 import MatchStatus from "@/components/MatchStatus";
 import { startScoreboardRefresh } from "@/app/lib/public-scoreboard.mjs";
@@ -117,6 +118,7 @@ export default function InlineMatchDetails({ match, now }) {
   return (
     <div className="space-y-5 border-t border-white/10 bg-white/[0.03] px-4 py-4 sm:px-5">
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
+      {!standalone && <Link href={`/matches/${match._id}`} className="inline-flex text-sm font-semibold text-emerald-300 underline underline-offset-4">Open match centre and broadcast</Link>}
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList aria-label="Match details" className="grid h-auto w-full grid-cols-4 border-b border-white/10 bg-transparent p-0">
           {[["info", "Info"], ["summary", "Summary"], ["lineup", "Lineup"], ["h2h", "H2H"]].map(([value, label]) => (

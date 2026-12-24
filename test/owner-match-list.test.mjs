@@ -1,7 +1,52 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mergeUpdatedOwnerMatch, ownerMatchCursorFilter, ownerMatchFilters, sortOwnerMatches } from "../src/app/lib/owner-match-list.mjs";
+import { loadInitialOwnerMatches, loadOwnerMatchView, mergeUpdatedOwnerMatch, ownerMatchCursorFilter, ownerMatchFilters, sortOwnerMatches } from "../src/app/lib/owner-match-list.mjs";
 import { standaloneViewFilter } from "../src/app/lib/standalone-matches.mjs";
+
+test("initial view selects today, then upcoming, then previous", async () => {
+  for (const [responses, expectedView, expectedCalls] of [
+    [[[{ _id: "today" }]], "today", ["today"]],
+    [[[], [{ _id: "upcoming" }]], "upcoming", ["today", "upcoming"]],
+    [[[], [], [{ _id: "previous" }]], "previous", ["today", "upcoming", "previous"]],
+    [[[], [], []], "previous", ["today", "upcoming", "previous"]],
+  ]) {
+    const calls = [];
+    const result = await loadInitialOwnerMatches({
+      fetchMatches: async (url) => {
+        calls.push(new URL(url, "http://localhost").searchParams.get("view"));
+        return { ok: true, json: async () => ({ matches: responses[calls.length - 1] }) };
+      },
+    });
+    assert.equal(result.view, expectedView);
+    assert.deepEqual(result.data.matches, responses.at(-1));
+    assert.deepEqual(calls, expectedCalls);
+  }
+});
+
+test("initial fallback surfaces request errors instead of hiding them", async () => {
+  const calls = [];
+  await assert.rejects(loadInitialOwnerMatches({
+    fetchMatches: async (url) => {
+      calls.push(new URL(url, "http://localhost").searchParams.get("view"));
+      return calls.length === 1
+        ? { ok: true, json: async () => ({ matches: [] }) }
+        : { ok: false, json: async () => ({ error: "Matches unavailable." }) };
+    },
+  }), /Matches unavailable/);
+  assert.deepEqual(calls, ["today", "upcoming"]);
+});
+
+test("loading a manually selected view does not apply the initial fallback", async () => {
+  const calls = [];
+  const result = await loadOwnerMatchView("today", {
+    fetchMatches: async (url) => {
+      calls.push(new URL(url, "http://localhost").searchParams.get("view"));
+      return { ok: true, json: async () => ({ matches: [] }) };
+    },
+  });
+  assert.deepEqual(result.matches, []);
+  assert.deepEqual(calls, ["today"]);
+});
 
 test("owner views cover today's Nairobi day and past results without tournament ownership filters", () => {
   const now = new Date("2026-12-23T22:30:00Z");

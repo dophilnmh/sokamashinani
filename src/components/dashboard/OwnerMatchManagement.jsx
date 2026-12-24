@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronRight, Clock3, History, Radio, RefreshCw, Shield, Trophy } from "lucide-react";
-import { mergeUpdatedOwnerMatch } from "@/app/lib/owner-match-list.mjs";
+import { loadInitialOwnerMatches, loadOwnerMatchView, mergeUpdatedOwnerMatch } from "@/app/lib/owner-match-list.mjs";
 import { MatchControlDashboard } from "@/components/dashboard/MatchDashboards";
 import StandaloneMatchManagement from "@/components/dashboard/StandaloneMatchManagement";
 
@@ -52,52 +52,54 @@ export default function OwnerMatchManagement() {
   const [data, setData] = useState(null);
   const [selectedKey, setSelectedKey] = useState("");
   const [loading, setLoading] = useState(true);
+  const [initialized, setInitialized] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
+  const pendingRequest = useRef(null);
 
-  const load = useCallback(async (cursor = null) => {
-    const requestGeneration = generation.current;
+  const load = useCallback(async (requestedView, cursor = null) => {
+    pendingRequest.current?.abort();
+    const controller = new AbortController();
+    pendingRequest.current = controller;
+    const requestGeneration = ++generation.current;
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ view });
-      if (cursor) params.set("cursor", JSON.stringify(cursor));
-      const response = await fetch(`/api/owner/matches?${params}`, { cache: "no-store" });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Matches could not be loaded.");
+      const result = await loadOwnerMatchView(requestedView, { cursor, signal: controller.signal });
       if (requestGeneration !== generation.current) return;
       setData((current) => cursor && current
         ? { ...result, matches: [...current.matches, ...result.matches] }
         : result);
     } catch (loadError) {
-      if (requestGeneration === generation.current) setError(loadError.message);
+      if (requestGeneration === generation.current && loadError.name !== "AbortError") setError(loadError.message);
     } finally {
       if (requestGeneration === generation.current) setLoading(false);
     }
-  }, [view]);
+  }, []);
 
   useEffect(() => {
-    generation.current += 1;
+    const requestGeneration = ++generation.current;
     let active = true;
     const controller = new AbortController();
     async function initialLoad() {
-      setLoading(true);
-      setError("");
-      setData(null);
       try {
-        const response = await fetch(`/api/owner/matches?view=${view}`, { cache: "no-store", signal: controller.signal });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Matches could not be loaded.");
-        if (active) setData(result);
+        const result = await loadInitialOwnerMatches({ signal: controller.signal });
+        if (active && requestGeneration === generation.current) {
+          setView(result.view);
+          setData(result.data);
+        }
       } catch (loadError) {
-        if (active && loadError.name !== "AbortError") setError(loadError.message);
+        if (active && requestGeneration === generation.current && loadError.name !== "AbortError") setError(loadError.message);
       } finally {
-        if (active) setLoading(false);
+        if (active && requestGeneration === generation.current) {
+          setLoading(false);
+          setInitialized(true);
+        }
       }
     }
     initialLoad();
-    return () => { active = false; generation.current += 1; controller.abort(); };
-  }, [view]);
+    return () => { active = false; generation.current += 1; controller.abort(); pendingRequest.current?.abort(); };
+  }, []);
 
   const selected = data?.matches.find((match) => matchKey(match) === selectedKey) || data?.matches[0];
   const viewLabel = views.find((item) => item.id === view).label;
@@ -127,11 +129,11 @@ export default function OwnerMatchManagement() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Livescore match views" className="flex flex-wrap gap-2">
-          {views.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => { setSelectedKey(""); setView(id); }} aria-pressed={view === id} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-bold transition ${view === id ? "bg-green-600 text-white" : "border border-slate-700 bg-[#101b30] text-slate-200 hover:bg-slate-700"}`}>
+          {views.map(({ id, label, icon: Icon }) => <button key={id} type="button" disabled={!initialized} onClick={() => { setSelectedKey(""); if (id !== view) { setView(id); setData(null); load(id); } }} aria-pressed={view === id} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-bold transition disabled:opacity-50 ${view === id ? "bg-green-600 text-white" : "border border-slate-700 bg-[#101b30] text-slate-200 hover:bg-slate-700"}`}>
             <Icon aria-hidden="true" className="size-4" />{label}{view === id && data && <span className="rounded-full bg-white/15 px-2 text-xs">{data.total}</span>}
           </button>)}
         </nav>
-        <button type="button" disabled={loading} onClick={() => load()} className="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold disabled:opacity-50"><RefreshCw aria-hidden="true" className="size-4" />Refresh</button>
+        <button type="button" disabled={loading} onClick={() => load(view)} className="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold disabled:opacity-50"><RefreshCw aria-hidden="true" className="size-4" />Refresh</button>
       </div>
 
       {error && <p role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
@@ -151,7 +153,7 @@ export default function OwnerMatchManagement() {
               })}
             </ul>
           ) : !loading && !error ? <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">No matches in this view.</p> : null}
-          {data?.nextCursor && <button type="button" disabled={loading} onClick={() => load(data.nextCursor)} className="w-full rounded-lg border px-4 py-2 text-sm disabled:opacity-50">{loading ? "Loading…" : "Load more"}</button>}
+          {data?.nextCursor && <button type="button" disabled={loading} onClick={() => load(view, data.nextCursor)} className="w-full rounded-lg border px-4 py-2 text-sm disabled:opacity-50">{loading ? "Loading…" : "Load more"}</button>}
         </section>
 
         {selected ? <section aria-label="Selected match" className="min-w-0 space-y-4 rounded-xl border border-slate-700 bg-[#0b1629] p-4 text-white">

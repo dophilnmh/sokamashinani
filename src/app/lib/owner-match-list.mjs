@@ -3,6 +3,23 @@ import { standaloneViewFilter } from "./standalone-matches.mjs";
 
 export const OWNER_MATCH_PAGE_SIZE = 20;
 
+export async function loadOwnerMatchView(view, { cursor, signal, fetchMatches = fetch } = {}) {
+  const params = new URLSearchParams({ view });
+  if (cursor) params.set("cursor", JSON.stringify(cursor));
+  const response = await fetchMatches(`/api/owner/matches?${params}`, { cache: "no-store", signal });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Matches could not be loaded.");
+  if (!Array.isArray(result.matches)) throw new Error("The matches response is invalid.");
+  return result;
+}
+
+export async function loadInitialOwnerMatches(options = {}) {
+  for (const view of ["today", "upcoming", "previous"]) {
+    const data = await loadOwnerMatchView(view, options);
+    if (data.matches.length || view === "previous") return { view, data };
+  }
+}
+
 export function mergeUpdatedOwnerMatch(match, updated) {
   return {
     ...match,

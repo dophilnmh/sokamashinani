@@ -32,6 +32,7 @@ const broadcastSchema = new mongoose.Schema(
     peakConcurrentViewers: { type: Number, min: 0, default: 0 },
     totalViews: { type: Number, min: 0, default: 0 },
     currentViewers: { type: Number, min: 0, default: 0 },
+    lastViewerSampleAt: { type: Date },
     lastProviderSyncAt: { type: Date },
     lastProviderEventAt: { type: Date },
     providerError: { type: String, maxlength: 500 },

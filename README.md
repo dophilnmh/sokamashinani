@@ -181,19 +181,37 @@ Selected player names are preserved with the match if the team roster changes.
 Unlike tournament rosters, standalone players do not go through the tournament
 player verification workflow.
 
-### YouTube live broadcasts
+### YouTube and Facebook broadcasts
 
-Organizers, authorized broadcasters and system owners can submit YouTube Live
-links for published tournament matches. The owner approves and publishes each
-request separately. The public match centre displays verified live videos and
+Organizers can submit YouTube or Facebook Live links for their assigned tournaments;
+authorized sports-media broadcasters can submit links for eligible public matches.
+The owner approves and publishes their requests.
+System owners can publish their own links immediately for any tournament fixture
+or standalone match; a tournament broadcast remains private until its tournament
+and match are public. The public match centre displays verified YouTube live videos and
 available replays; upcoming broadcasts are announced without claiming they are
 live. The app normally caches YouTube status for one minute per broadcast and
 fails closed when verification is unavailable. Set `YOUTUBE_API_KEY` on the
 server for verification. Videos must be public or unlisted and embeddable.
 
-YouTube broadcasts are free only because viewers can watch on YouTube directly.
+Facebook status is manually reported by the submitting broadcaster or owner and
+is explicitly labeled unverified. Only supported public Facebook video URLs
+are accepted; Facebook controls the availability of its embedded player.
+Use a full video, reel or watch URL with a numeric video ID; shortened and
+share links are not supported.
+Marking a broadcast complete unpublishes it on Soka Mashinani but does not stop
+the upstream stream.
+
+External broadcasts are free only because viewers can watch on their source directly.
 Existing Mux streaming and its paid access remain unchanged. The YouTube flow
 does not ask for or store broadcaster streaming keys.
+
+The site records anonymous first-party viewing sessions for owner analytics.
+An HTTP-only cookie expires after 30 minutes without a heartbeat; only a hash
+of its random session identifier, creation time, last activity and expiry are
+stored. Session records expire 30 days after their last activity. Analytics
+counts active sessions seen in the last 10 minutes and sessions active in the
+last 30 days; they do not represent provider-wide YouTube or Facebook viewers.
 
 ## Phase 5: YouTube match highlights
 

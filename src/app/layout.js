@@ -1,6 +1,7 @@
 import "./globals.css";
 import { SessionProvider } from "next-auth/react";
 import PublicSiteChrome from "@/components/public/PublicSiteChrome";
+import WebsiteSessionTracker from "@/components/public/WebsiteSessionTracker";
 
 export const metadata = {
   title: "Sokamashinani",
@@ -13,6 +14,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className="antialiased">
         <SessionProvider>
+          <WebsiteSessionTracker />
           <PublicSiteChrome>{children}</PublicSiteChrome>
         </SessionProvider>
       </body>

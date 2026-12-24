@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
 import MatchStatus from "@/components/MatchStatus";
+import YouTubeMatchBroadcast from "@/components/live/YouTubeMatchBroadcast";
 
 export function TeamFormation({ team }) {
   if (!team) return <p>Team unavailable.</p>;
@@ -77,6 +78,7 @@ export default function StandaloneMatchCentre({ matchId }) {
         <MatchStatus match={match} now={now} standalone className="mt-2 block font-semibold tabular-nums" />
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <YouTubeMatchBroadcast matchId={matchId} standalone />
       <section className="rounded-lg border p-4">
         <h2 className="font-semibold">Goals</h2>
         {match.goals.length ? <ol className="mt-2 space-y-2">{match.goals.map((goal) => (

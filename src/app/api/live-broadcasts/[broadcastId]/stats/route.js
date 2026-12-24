@@ -37,6 +37,7 @@ export async function GET(_request, { params }) {
           providerStatsAvailable = true;
           broadcast.currentViewers = activeViewers;
           broadcast.peakConcurrentViewers = Math.max(broadcast.peakConcurrentViewers, activeViewers);
+          broadcast.lastViewerSampleAt = new Date();
           broadcast.lastProviderSyncAt = new Date();
           await broadcast.save();
         }

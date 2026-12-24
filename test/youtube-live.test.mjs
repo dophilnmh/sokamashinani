@@ -40,7 +40,7 @@ test("status lookup asks YouTube and does not infer live from the URL", async ()
   assert.equal(requested.searchParams.get("id"), videoId);
   assert.match(requested.searchParams.get("part"), /liveStreamingDetails/);
   assert.equal(await fetchYouTubeLiveStatus(videoId, { apiKey: "test-key", fetchVideo: async () => ({ ok: true, json: async () => ({ items: [] }) }) }), "unavailable");
-  await assert.rejects(fetchYouTubeLiveStatus(videoId, { apiKey: "", fetchVideo }), /not configured/);
+  await assert.rejects(fetchYouTubeLiveStatus(videoId, { apiKey: "", fetchVideo }), /set YOUTUBE_API_KEY on the server and restart/);
   await assert.rejects(fetchYouTubeLiveStatus(videoId, { apiKey: "test-key", fetchVideo: async () => ({ ok: false }) }), /could not verify/);
   await assert.rejects(fetchYouTubeLiveStatus("bad", { apiKey: "test-key", fetchVideo }), /valid YouTube/);
 });

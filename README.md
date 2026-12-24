@@ -194,6 +194,13 @@ live. The app normally caches YouTube status for one minute per broadcast and
 fails closed when verification is unavailable. Set `YOUTUBE_API_KEY` on the
 server for verification. Videos must be public or unlisted and embeddable.
 
+To configure verification, enable YouTube Data API v3 in a Google Cloud project
+and create a server API key restricted to that API. Set `YOUTUBE_API_KEY` in
+the server environment (locally, in `.env`), then restart the app. Do not commit
+the key or expose it using a `NEXT_PUBLIC_` variable. Production deployments
+need the same server-side setting. Without it, YouTube broadcasts cannot be
+verified or published.
+
 The owner live dashboard groups upcoming, live and completed tournament and
 standalone matches. Select an upcoming or live match directly to set up a link;
 managing an existing broadcast does not start its external stream.

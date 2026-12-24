@@ -16,7 +16,7 @@ export async function fetchYouTubeLiveStatus(videoId, { fetchVideo = fetch, apiK
   if (!/^[A-Za-z0-9_-]{11}$/.test(String(videoId))) {
     throw new YouTubeMetadataError("Enter a valid YouTube video link.", 400);
   }
-  if (!apiKey) throw new YouTubeMetadataError("YouTube status verification is not configured.", 503);
+  if (!apiKey) throw new YouTubeMetadataError("YouTube status verification is not configured. The system owner must set YOUTUBE_API_KEY on the server and restart the app.", 503);
   const url = new URL("https://www.googleapis.com/youtube/v3/videos");
   url.searchParams.set("part", "snippet,status,liveStreamingDetails");
   url.searchParams.set("id", videoId);

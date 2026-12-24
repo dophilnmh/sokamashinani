@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { TeamFormation } from "@/components/public/StandaloneMatchCentre";
 import MatchStatus from "@/components/MatchStatus";
+import { startScoreboardRefresh } from "@/app/lib/public-scoreboard.mjs";
 
 async function getJson(path, signal) {
   const response = await fetch(path, { cache: "no-store", signal });
@@ -62,24 +63,23 @@ export default function InlineMatchDetails({ match, now }) {
     let active = true;
     const controller = new AbortController();
     async function load() {
-      try {
-        const path = standalone ? `/api/public/standalone-matches/${match._id}` : `/api/matches/${match._id}`;
-        const result = await getJson(path, controller.signal);
-        const lineups = !standalone && result.match.matchSheetConfirmed
-          ? await getJson(`/api/matches/${match._id}/lineups`, controller.signal)
-          : null;
-        if (active) {
-          setData({ ...result, lineups });
-          setReceivedAt(Date.now());
-          setError("");
-        }
-      } catch (loadError) {
-        if (active && loadError.name !== "AbortError") setError(loadError.message);
+      const path = standalone ? `/api/public/standalone-matches/${match._id}` : `/api/matches/${match._id}`;
+      const result = await getJson(path, controller.signal);
+      const lineups = !standalone && result.match.matchSheetConfirmed
+        ? await getJson(`/api/matches/${match._id}/lineups`, controller.signal)
+        : null;
+      if (active) {
+        setData({ ...result, lineups });
+        setReceivedAt(Date.now());
+        setError("");
       }
     }
-    load();
-    const timer = setInterval(load, 20000);
-    return () => { active = false; controller.abort(); clearInterval(timer); };
+    const stopRefresh = startScoreboardRefresh(load, {
+      onError: (loadError) => {
+        if (active && loadError.name !== "AbortError") setError(loadError.message);
+      },
+    });
+    return () => { active = false; stopRefresh(); controller.abort(); };
   }, [match._id, standalone]);
 
   if (!data) return <div role={error ? "alert" : "status"} className="border-t border-white/10 px-4 py-4 text-sm text-white/65">{error || "Loading match details…"}</div>;

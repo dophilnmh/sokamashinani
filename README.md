@@ -161,8 +161,9 @@ are retained. Standalone matches do not contribute to tournament standings.
 
 The public scoreboard defaults to all matches scheduled for today in the
 Africa/Nairobi calendar day. It displays a kickoff countdown or the live match
-clock with seconds and refreshes match data every 20 seconds. Match rows expand
-in place to show goals, cards and available lineups. Owners can record and
+clock with seconds. While the page is visible, it refreshes match data and open
+match details about every 2 seconds, and refreshes again when the page becomes
+visible. Match rows expand in place to show goals, cards and available lineups. Owners can record and
 correct yellow and red cards for standalone matches. Tournament lineups appear
 only after the match sheet is confirmed. The match clock is calculated
 from kickoff and configured durations; adjust kickoff if play starts late.

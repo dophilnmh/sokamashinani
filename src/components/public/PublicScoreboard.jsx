@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, ChevronDown, CirclePlay, Home, Megaphone, Shield, Trophy } from "lucide-react";
 import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
 import { groupMatchesByNairobiDay } from "@/app/lib/tournament-schedule.mjs";
-import { loadScoreboardMatches } from "@/app/lib/public-scoreboard.mjs";
+import { loadScoreboardMatches, startScoreboardRefresh } from "@/app/lib/public-scoreboard.mjs";
 import ScoreboardHighlights from "@/components/highlights/ScoreboardHighlights";
 import InlineMatchDetails from "@/components/public/InlineMatchDetails";
 import MatchStatus from "@/components/MatchStatus";
@@ -150,7 +150,6 @@ export default function PublicScoreboard({ initialView = "today" }) {
 
   useEffect(() => {
     let active = true;
-    let timer;
     const controller = new AbortController();
 
     async function loadMatches() {
@@ -163,10 +162,6 @@ export default function PublicScoreboard({ initialView = "today" }) {
         setMatches(result.matches);
         setShowingUpcoming(result.showingUpcoming);
         setError("");
-      } catch (loadError) {
-        if (active && loadError.name !== "AbortError") {
-          setError(loadError.message);
-        }
       } finally {
         if (active) setLoading(false);
       }
@@ -174,13 +169,16 @@ export default function PublicScoreboard({ initialView = "today" }) {
 
     setLoading(true);
     setError("");
-    loadMatches();
-    timer = setInterval(loadMatches, 20_000);
+    const stopRefresh = startScoreboardRefresh(loadMatches, {
+      onError: (loadError) => {
+        if (active && loadError.name !== "AbortError") setError(loadError.message);
+      },
+    });
 
     return () => {
       active = false;
+      stopRefresh();
       controller.abort();
-      if (timer) clearInterval(timer);
     };
   }, [initialView]);
 

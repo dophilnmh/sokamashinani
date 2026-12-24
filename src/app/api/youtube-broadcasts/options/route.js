@@ -10,6 +10,8 @@ import MediaTournamentAuthorization from "@/app/models/MediaTournamentAuthorizat
 import Tournament from "@/app/models/Tournament";
 import Match from "@/app/models/Match";
 import StandaloneMatch from "@/app/models/StandaloneMatch";
+import YouTubeBroadcast from "@/app/models/YouTubeBroadcast";
+import LiveBroadcast from "@/app/models/LiveBroadcast";
 import "@/app/models/Team";
 import "@/app/models/StandaloneTeam";
 
@@ -41,23 +43,35 @@ export async function GET() {
     } else {
       throw new ApiError(403, "You cannot submit live broadcasts.");
     }
-    const tournaments = await Tournament.find(filter).select("name").sort({ name: 1 }).lean();
+    const tournaments = await Tournament.find(filter).select("name paymentStatus approvalStatus status").sort({ name: 1 }).lean();
     const matchFilter = {
       tournamentId: { $in: tournaments.map(({ _id }) => _id) },
       ...(user.role !== USER_ROLES.SPORTS_MEDIA ? {} : {
         published: true, status: { $in: ["scheduled", "live", "paused", "half_time", "extra_time", "penalty_shootout"] },
       }),
     };
-    const matches = await Match.find(matchFilter).select("tournamentId kickoffAt homeTeamId awayTeamId status published")
-      .populate("homeTeamId", "teamName").populate("awayTeamId", "teamName")
+    const matches = await Match.find(matchFilter).select("tournamentId kickoffAt venue homeTeamId awayTeamId status published")
+      .populate("homeTeamId", "teamName logoUrl").populate("awayTeamId", "teamName logoUrl")
       .sort({ kickoffAt: 1 }).lean();
     const standaloneMatches = user.role === USER_ROLES.SYSTEM_OWNER
       ? await StandaloneMatch.find({})
-        .select("kickoffAt homeTeamId awayTeamId completedAt halfMinutes breakMinutes firstHalfAdded secondHalfAdded")
-        .populate("homeTeamId", "teamName").populate("awayTeamId", "teamName")
+        .select("kickoffAt venue homeTeamId awayTeamId completedAt halfMinutes breakMinutes firstHalfAdded secondHalfAdded")
+        .populate("homeTeamId", "teamName logoUrl").populate("awayTeamId", "teamName logoUrl")
         .sort({ kickoffAt: -1 }).lean()
       : [];
-    return NextResponse.json({ tournaments, matches, standaloneMatches }, { headers: { "Cache-Control": "no-store" } });
+    let matchBroadcasts = [];
+    if (user.role === USER_ROLES.SYSTEM_OWNER) {
+      const [external, mux] = await Promise.all([
+        YouTubeBroadcast.find({ removedAt: null, $or: [
+          { matchId: { $in: matches.map(({ _id }) => _id) } },
+          { standaloneMatchId: { $in: standaloneMatches.map(({ _id }) => _id) } },
+        ] }).select("matchId standaloneMatchId provider title approvalStatus published availability checkedAt endedAt createdAt").sort({ createdAt: -1 }).lean(),
+        LiveBroadcast.find({ matchId: { $in: matches.map(({ _id }) => _id) }, status: { $in: ["scheduled", "preparing", "live"] } })
+          .select("matchId title status createdAt").sort({ createdAt: -1 }).lean(),
+      ]);
+      matchBroadcasts = [...external.map((item) => ({ ...item, source: item.provider || "youtube" })), ...mux.map((item) => ({ ...item, source: "mux" }))];
+    }
+    return NextResponse.json({ tournaments, matches, standaloneMatches, matchBroadcasts }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return apiErrorResponse(error);
   }

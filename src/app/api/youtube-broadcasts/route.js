@@ -38,6 +38,13 @@ export async function GET(request) {
     } else {
       throw new ApiError(403, "You cannot access broadcast requests.");
     }
+    const filterMatchId = request.nextUrl.searchParams.get("matchId");
+    const filterMatchKind = request.nextUrl.searchParams.get("matchKind");
+    if (filterMatchId || filterMatchKind) {
+      if (user.role !== USER_ROLES.SYSTEM_OWNER) throw new ApiError(403, "Only the system owner can filter broadcasts by match.");
+      if (!isValidObjectId(filterMatchId) || !["tournament", "standalone"].includes(filterMatchKind)) throw new ApiError(400, "Select a valid match.");
+      filter[filterMatchKind === "standalone" ? "standaloneMatchId" : "matchId"] = filterMatchId;
+    }
     const page = Math.max(1, Math.min(10000, Number.parseInt(request.nextUrl.searchParams.get("page"), 10) || 1));
     const pageSize = 50;
     const total = await YouTubeBroadcast.countDocuments(filter);

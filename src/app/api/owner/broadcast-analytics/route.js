@@ -14,7 +14,7 @@ export async function GET() {
     const user = await requirePermission("media:manage");
     if (user.role !== USER_ROLES.SYSTEM_OWNER) throw new ApiError(403, "Only the system owner can view platform analytics.");
     const now = Date.now();
-    const [external, mux, websiteSessions, activeWebsiteSessions, logs] = await Promise.all([
+    const [external, mux, websiteSessions, activeWebsiteSessions, dailySessions, logs] = await Promise.all([
       YouTubeBroadcast.aggregate([{ $group: {
         _id: {
           tournamentId: "$tournamentId", provider: "$provider", approvalStatus: "$approvalStatus",
@@ -33,6 +33,11 @@ export async function GET() {
       } }]),
       WebsiteViewingSession.countDocuments({ lastSeenAt: { $gte: new Date(now - 30 * 24 * 60 * 60 * 1000) } }),
       WebsiteViewingSession.countDocuments({ lastSeenAt: { $gte: new Date(now - 10 * 60 * 1000) } }),
+      WebsiteViewingSession.aggregate([
+        { $match: { createdAt: { $gte: new Date(now - 7 * 24 * 60 * 60 * 1000) } } },
+        { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: "Africa/Nairobi" } }, sessions: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
       AuditLog.find({ resourceType: { $in: ["youtube_broadcast", "live_broadcast"] } }).sort({ createdAt: -1 }).limit(50).populate("actorId", "name").lean(),
     ]);
     const tournamentIds = [...new Set([...external, ...mux].map((item) => item._id.tournamentId?.toString()).filter(Boolean))];
@@ -64,7 +69,7 @@ export async function GET() {
     const samples = mux.filter((item) => item.sampleCount);
     const sampleCount = samples.reduce((sum, item) => sum + item.sampleCount, 0);
     return NextResponse.json({
-      counts, websiteSessions, activeWebsiteSessions,
+      counts, websiteSessions, activeWebsiteSessions, dailySessions,
       muxViewers: sampleCount ? samples.reduce((sum, item) => sum + item.sampleViewers, 0) : null,
       muxSampleCount: sampleCount,
       muxLiveCount: mux.filter((item) => item._id.status === "live").reduce((sum, item) => sum + item.count, 0),

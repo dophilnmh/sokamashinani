@@ -17,7 +17,7 @@ function matchLabel(match) {
   return `${match.homeTeam?.teamName || match.homeTeamId?.teamName || "Home"} vs ${match.awayTeam?.teamName || match.awayTeamId?.teamName || "Away"}`;
 }
 
-export default function LiveBroadcastDashboard() {
+export default function LiveBroadcastDashboard({ matchFirst = false }) {
   const [broadcasts, setBroadcasts] = useState([]);
   const [options, setOptions] = useState({ tournaments: [], matches: [] });
   const [ingest, setIngest] = useState(null);
@@ -61,7 +61,7 @@ export default function LiveBroadcastDashboard() {
       const result = await request("/api/live-broadcasts", {
         method: "POST",
         body: JSON.stringify({
-          tournamentId: form.get("tournamentId"),
+          tournamentId: matchFirst ? selectedMatch.tournamentId : form.get("tournamentId"),
           matchId: form.get("matchId"),
           title: form.get("title"),
           description: form.get("description"),
@@ -114,7 +114,7 @@ export default function LiveBroadcastDashboard() {
   }
 
   const matches = options.matches.filter(
-    (match) => !match.alreadyScheduled && match.tournamentId === selectedTournamentId
+    (match) => !match.alreadyScheduled && (matchFirst || match.tournamentId === selectedTournamentId)
   );
   return (
     <section className="space-y-6">
@@ -137,22 +137,23 @@ export default function LiveBroadcastDashboard() {
       )}
       <form onSubmit={createBroadcast} className="grid gap-3 rounded-lg border p-4 md:grid-cols-2">
         <h2 className="font-semibold md:col-span-2">Schedule a broadcast</h2>
-        <label className="space-y-1 text-sm"><span>Tournament</span>
+        {!matchFirst && <label className="space-y-1 text-sm"><span>Tournament</span>
           <select name="tournamentId" required value={selectedTournamentId} onChange={(event) => setSelectedTournamentId(event.target.value)} className="w-full rounded border bg-background px-3 py-2">
             <option value="">Select a tournament</option>
             {options.tournaments.map((tournament) => <option key={tournament.id} value={tournament.id}>{tournament.name}</option>)}
           </select>
-        </label>
-        <label className="space-y-1 text-sm"><span>Published match</span>
+        </label>}
+        <label className="space-y-1 text-sm"><span>{matchFirst ? "Upcoming or live published match" : "Published match"}</span>
           <select name="matchId" required className="w-full rounded border bg-background px-3 py-2">
             <option value="">Select a match</option>
             {matches.map((match) => (
               <option key={match.id} value={match.id}>
-                {matchLabel(match)} · {new Date(match.kickoffAt).toLocaleString()}
+                {matchLabel(match)}{matchFirst ? ` · ${options.tournaments.find((item) => item.id === match.tournamentId)?.name || "Tournament"}` : ""} · {match.kickoffAt ? new Date(match.kickoffAt).toLocaleString() : "TBD"}
               </option>
             ))}
           </select>
         </label>
+        {matchFirst && <p className="text-xs text-muted-foreground md:col-span-2">Mux supports published tournament matches; use a YouTube or Facebook link for standalone matches.</p>}
         <label className="space-y-1 text-sm"><span>Broadcast title</span><input name="title" required maxLength={160} className="w-full rounded border bg-background px-3 py-2" /></label>
         <label className="space-y-1 text-sm"><span>Scheduled start</span><input name="scheduledStartAt" type="datetime-local" required className="w-full rounded border bg-background px-3 py-2" /></label>
         <label className="space-y-1 text-sm"><span>Access</span>

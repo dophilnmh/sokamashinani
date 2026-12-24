@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { facebookEmbedUrl } from "@/app/lib/facebook-live.mjs";
+import { ownerLiveMatches } from "@/app/lib/owner-live-matches.mjs";
 
 async function request(path, options = {}) {
   const response = await fetch(path, { ...options, cache: "no-store", headers: { "Content-Type": "application/json" } });
@@ -14,24 +15,27 @@ async function request(path, options = {}) {
 const field = "w-full rounded border bg-background px-3 py-2";
 const statuses = ["upcoming", "live", "ended", "unavailable"];
 
-function BroadcastForm({ options, owner, initial, busy, onSubmit, onCancel }) {
+function BroadcastForm({ options, owner, initial, selectedMatch, busy, onSubmit, onCancel }) {
   const [provider, setProvider] = useState(initial?.provider || "youtube");
-  const [kind, setKind] = useState("tournament");
+  const kind = "tournament";
+  const [ownerMatchId, setOwnerMatchId] = useState(selectedMatch ? `${selectedMatch.kind}:${selectedMatch._id}` : "");
   const [tournamentId, setTournamentId] = useState("");
   const matches = kind === "standalone" ? options.standaloneMatches : options.matches.filter((match) => String(match.tournamentId) === tournamentId);
+  const ownerMatches = ownerLiveMatches(options).filter((match) => ["upcoming", "live"].includes(match.category));
   return <form key={initial?._id || "create"} onSubmit={(event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const ownerMatch = owner && !initial ? ownerMatches.find((match) => `${match.kind}:${match._id}` === form.get("ownerMatch")) : null;
     onSubmit({
-      provider, matchKind: kind, tournamentId, matchId: form.get("matchId"), title: form.get("title"),
+      provider, matchKind: ownerMatch?.kind || kind, tournamentId: ownerMatch?.tournamentId || tournamentId, matchId: ownerMatch?._id || form.get("matchId"), title: form.get("title"),
       broadcasterName: form.get("broadcasterName"), description: form.get("description"),
       url: form.get("url"), availability: form.get("availability"), accessType: "free",
     }, event.currentTarget);
   }} className="grid gap-3 rounded-lg border p-4 md:grid-cols-2">
     <h2 className="font-semibold md:col-span-2">{initial ? "Edit broadcast" : owner ? "Publish a broadcast" : "Submit a broadcast"}</h2>
-    {!initial && owner && <label className="space-y-1 text-sm"><span>Match type</span><select value={kind} onChange={(event) => { setKind(event.target.value); setTournamentId(""); }} className={field}><option value="tournament">Tournament match</option><option value="standalone">Standalone match</option></select></label>}
-    {!initial && kind === "tournament" && <label className="space-y-1 text-sm"><span>Tournament</span><select value={tournamentId} onChange={(event) => setTournamentId(event.target.value)} required className={field}><option value="">Select tournament</option>{options.tournaments.map((tournament) => <option key={tournament._id} value={tournament._id}>{tournament.name}</option>)}</select></label>}
-    {!initial && <label className="space-y-1 text-sm"><span>Match</span><select name="matchId" key={`${kind}-${tournamentId}`} required className={field}><option value="">Select match</option>{matches.map((match) => <option key={match._id} value={match._id}>{match.homeTeamId?.teamName || "Home"} vs {match.awayTeamId?.teamName || "Away"} · {match.kickoffAt ? new Date(match.kickoffAt).toLocaleString() : "TBD"}{match.published === false ? " · unpublished" : ""}</option>)}</select></label>}
+    {!initial && !owner && kind === "tournament" && <label className="space-y-1 text-sm"><span>Tournament</span><select value={tournamentId} onChange={(event) => setTournamentId(event.target.value)} required className={field}><option value="">Select tournament</option>{options.tournaments.map((tournament) => <option key={tournament._id} value={tournament._id}>{tournament.name}</option>)}</select></label>}
+    {!initial && owner && <label className="space-y-1 text-sm md:col-span-2"><span>Upcoming or live match</span><select name="ownerMatch" value={ownerMatchId} onChange={(event) => setOwnerMatchId(event.target.value)} required className={field}><option value="">Select match</option>{ownerMatches.map((match) => <option key={`${match.kind}:${match._id}`} value={`${match.kind}:${match._id}`}>{match.homeTeamId?.teamName || "Home"} vs {match.awayTeamId?.teamName || "Away"} · {match.tournamentName} · {match.kickoffAt ? new Date(match.kickoffAt).toLocaleString() : "TBD"}</option>)}</select></label>}
+    {!initial && !owner && <label className="space-y-1 text-sm"><span>Match</span><select name="matchId" key={tournamentId} required className={field}><option value="">Select match</option>{matches.map((match) => <option key={match._id} value={match._id}>{match.homeTeamId?.teamName || "Home"} vs {match.awayTeamId?.teamName || "Away"} · {match.kickoffAt ? new Date(match.kickoffAt).toLocaleString() : "TBD"}{match.published === false ? " · unpublished" : ""}</option>)}</select></label>}
     <label className="space-y-1 text-sm"><span>Source</span><select value={provider} onChange={(event) => setProvider(event.target.value)} className={field}><option value="youtube">YouTube Live</option><option value="facebook">Facebook Live</option></select></label>
     <label className="space-y-1 text-sm"><span>Broadcaster name</span><input name="broadcasterName" defaultValue={initial?.broadcasterName} required maxLength={160} className={field} /></label>
     <label className="space-y-1 text-sm"><span>Broadcast title</span><input name="title" defaultValue={initial?.title} required maxLength={160} className={field} /></label>
@@ -39,7 +43,7 @@ function BroadcastForm({ options, owner, initial, busy, onSubmit, onCancel }) {
     <label className="space-y-1 text-sm md:col-span-2"><span>{provider === "youtube" ? "YouTube" : "Facebook"} video URL</span><input name="url" type="url" defaultValue={initial?.originalUrl} required maxLength={2000} className={field} /></label>
     {provider === "facebook" && <label className="space-y-1 text-sm"><span>Facebook status (not independently verified)</span><select name="availability" defaultValue={initial?.provider === "facebook" ? initial.availability : "upcoming"} className={field}>{statuses.map((status) => <option key={status} value={status}>{status}</option>)}</select><span className="block text-muted-foreground">Use a public Facebook video, reel, or watch URL with a numeric video ID. Short and share links are not supported. Update this status as the broadcast changes.</span></label>}
     <p className="text-sm text-muted-foreground md:col-span-2">Viewing: Free. Use the existing Mux service for premium streams. Unpublished matches and non-public tournaments remain private.</p>
-    <div className="flex gap-2 md:col-span-2"><button disabled={busy || (!initial && !matches.length)} className="w-fit rounded bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{initial ? "Save changes" : owner ? "Publish broadcast" : "Submit for approval"}</button>{initial && <button type="button" onClick={onCancel} className="rounded border px-4 py-2 text-sm">Cancel</button>}</div>
+    <div className="flex gap-2 md:col-span-2"><button disabled={busy || (!initial && !(owner ? ownerMatches : matches).length)} className="w-fit rounded bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">{initial ? "Save changes" : owner ? "Publish broadcast" : "Submit for approval"}</button>{initial && <button type="button" onClick={onCancel} className="rounded border px-4 py-2 text-sm">Cancel</button>}</div>
   </form>;
 }
 
@@ -59,7 +63,7 @@ function Analytics({ data }) {
   </section>;
 }
 
-export default function YouTubeBroadcastDashboard() {
+export default function YouTubeBroadcastDashboard({ selectedMatch = null, onChanged, onClearMatch, compact = false }) {
   const [options, setOptions] = useState({ tournaments: [], matches: [], standaloneMatches: [] });
   const [broadcasts, setBroadcasts] = useState([]);
   const [canReview, setCanReview] = useState(false);
@@ -72,11 +76,12 @@ export default function YouTubeBroadcastDashboard() {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState("");
   const [editing, setEditing] = useState(null);
+  const matchFilter = selectedMatch ? `&matchId=${encodeURIComponent(selectedMatch._id)}&matchKind=${encodeURIComponent(selectedMatch.kind)}` : "";
 
   async function refresh(selectedPage = page) {
-    const [available, result] = await Promise.all([request("/api/youtube-broadcasts/options"), request(`/api/youtube-broadcasts?page=${selectedPage}`)]);
+    const [available, result] = await Promise.all([request("/api/youtube-broadcasts/options"), request(`/api/youtube-broadcasts?page=${selectedPage}${matchFilter}`)]);
     setOptions(available); setBroadcasts(result.broadcasts); setCanReview(result.canReview); setTotal(result.total);
-    if (result.canReview) {
+    if (result.canReview && !compact) {
       try {
         setAnalytics(await request("/api/owner/broadcast-analytics"));
         setAnalyticsError("");
@@ -88,10 +93,10 @@ export default function YouTubeBroadcastDashboard() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([request("/api/youtube-broadcasts/options"), request(`/api/youtube-broadcasts?page=${page}`)])
+    Promise.all([request("/api/youtube-broadcasts/options"), request(`/api/youtube-broadcasts?page=${page}${matchFilter}`)])
       .then(async ([available, result]) => {
         if (active) { setOptions(available); setBroadcasts(result.broadcasts); setCanReview(result.canReview); setTotal(result.total); }
-        if (result.canReview) {
+        if (result.canReview && !compact) {
           try {
             const stats = await request("/api/owner/broadcast-analytics");
             if (active) { setAnalytics(stats); setAnalyticsError(""); }
@@ -101,7 +106,7 @@ export default function YouTubeBroadcastDashboard() {
         }
       }).catch((loadError) => { if (active) setError(loadError.message); });
     return () => { active = false; };
-  }, [page]);
+  }, [page, matchFilter, compact]);
 
   async function submit(data, element) {
     setBusy(true); setError(""); setMessage("");
@@ -114,6 +119,7 @@ export default function YouTubeBroadcastDashboard() {
         element.reset(); setMessage(canReview ? "Broadcast approved and published. Non-public matches remain private." : "Broadcast submitted for owner approval.");
       }
       if (page !== 1 && !editing) setPage(1); else await refresh();
+      onChanged?.();
     } catch (submitError) { setError(submitError.message); } finally { setBusy(false); }
   }
 
@@ -124,16 +130,18 @@ export default function YouTubeBroadcastDashboard() {
     try {
       await request(`/api/youtube-broadcasts/${id}`, { method: "PATCH", body: JSON.stringify({ action: name, ...extra }) });
       setMessage(`Broadcast ${name} completed.`); await refresh();
+      onChanged?.();
     } catch (actionError) { setError(actionError.message); } finally { setBusy(false); }
   }
 
   return <section className="space-y-5">
-    <header><h1 className="text-2xl font-bold">Live broadcasting</h1><p className="mt-1 text-sm text-muted-foreground">Share a YouTube or Facebook live link without sharing stream keys.</p></header>
+    {!compact && <header><h1 className="text-2xl font-bold">Live broadcasting</h1><p className="mt-1 text-sm text-muted-foreground">Share a YouTube or Facebook live link without sharing stream keys.</p></header>}
     {error && <p role="alert" className="rounded border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
     {message && <p role="status" className="text-sm text-green-700">{message}</p>}
     {canReview && analyticsError && <p role="alert" className="text-sm text-destructive">Analytics unavailable: {analyticsError}</p>}
-    {canReview && <Analytics data={analytics} />}
-    <BroadcastForm key={editing?._id || "create"} options={options} owner={canReview} initial={editing} busy={busy} onSubmit={submit} onCancel={() => setEditing(null)} />
+    {canReview && !compact && <Analytics data={analytics} />}
+    {selectedMatch && <p className="text-sm">Showing broadcasts for {selectedMatch.homeTeamId?.teamName || "Home"} vs {selectedMatch.awayTeamId?.teamName || "Away"}. <button type="button" onClick={onClearMatch} className="text-emerald-300 underline">Show all broadcasts</button></p>}
+    <BroadcastForm key={editing?._id || `create-${selectedMatch?.kind || ""}-${selectedMatch?._id || ""}`} options={options} owner={canReview} initial={editing} selectedMatch={selectedMatch} busy={busy} onSubmit={submit} onCancel={() => setEditing(null)} />
     <section className="space-y-3"><h2 className="font-semibold">External broadcasts</h2>
       {broadcasts.map((broadcast) => <article key={broadcast._id} className="space-y-3 rounded-lg border p-4">
         <div><h3 className="font-semibold">{broadcast.title}</h3><p className="text-sm text-muted-foreground">{broadcast.tournamentId?.name || "Standalone match"} · {(broadcast.matchId || broadcast.standaloneMatchId)?.homeTeamId?.teamName || "Home"} vs {(broadcast.matchId || broadcast.standaloneMatchId)?.awayTeamId?.teamName || "Away"} · {broadcast.broadcasterName}</p>

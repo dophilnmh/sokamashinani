@@ -72,6 +72,7 @@ const roleNames = {
 export default function DashboardShell({ role, name, children }) {
   const links = roleNavigation[role] || [];
   const pathname = usePathname();
+  const liveWorkspace = role === USER_ROLES.SYSTEM_OWNER && pathname === "/owner/live";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const dashboardPath = DASHBOARD_PATHS[role] || "/";
 
@@ -88,10 +89,12 @@ export default function DashboardShell({ role, name, children }) {
           onClick={() => setMobileMenuOpen(false)}
           className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
             active
-              ? role === USER_ROLES.SYSTEM_OWNER
+              ? liveWorkspace
+                ? "bg-emerald-700 text-white"
+                : role === USER_ROLES.SYSTEM_OWNER
                 ? "bg-emerald-600/25 text-emerald-300 ring-1 ring-emerald-500/30"
                 : "bg-primary/10 text-primary"
-              : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              : liveWorkspace ? "text-slate-400 hover:bg-slate-800 hover:text-white" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
           }`}
         >
           <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
@@ -107,8 +110,8 @@ export default function DashboardShell({ role, name, children }) {
   }
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-border bg-card px-4 py-5 lg:flex">
+    <div className={`min-h-screen lg:grid ${liveWorkspace ? "bg-[#09152b] lg:grid-cols-[220px_minmax(0,1fr)]" : "lg:grid-cols-[264px_minmax(0,1fr)]"}`}>
+      <aside className={`sticky top-0 hidden h-screen flex-col border-r px-4 py-5 lg:flex ${liveWorkspace ? "border-[#182640] bg-[#0d1930]" : "border-border bg-card"}`}>
         <Brand
           href={dashboardPath}
           imageSize={48}
@@ -179,14 +182,14 @@ export default function DashboardShell({ role, name, children }) {
           )}
         </header>
 
-        <header className="hidden h-[72px] items-center justify-between border-b border-border bg-card px-8 lg:flex">
+        {!liveWorkspace && <header className="hidden h-[72px] items-center justify-between border-b border-border bg-card px-8 lg:flex">
           <p className="text-sm font-semibold text-muted-foreground">
             {roleNames[role] || "Account"} workspace
           </p>
           <p className="text-sm text-muted-foreground">
             Welcome, <span className="font-semibold text-foreground">{name}</span>
           </p>
-        </header>
+        </header>}
         <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>

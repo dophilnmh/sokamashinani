@@ -194,6 +194,10 @@ live. The app normally caches YouTube status for one minute per broadcast and
 fails closed when verification is unavailable. Set `YOUTUBE_API_KEY` on the
 server for verification. Videos must be public or unlisted and embeddable.
 
+The owner live dashboard groups upcoming, live and completed tournament and
+standalone matches. Select an upcoming or live match directly to set up a link;
+managing an existing broadcast does not start its external stream.
+
 Facebook status is manually reported by the submitting broadcaster or owner and
 is explicitly labeled unverified. Only supported public Facebook video URLs
 are accepted; Facebook controls the availability of its embedded player.

@@ -117,6 +117,8 @@ export async function GET(_request, { params }) {
       .populate("playerId", "fullName jerseyNumber")
       .populate("assistPlayerId", "fullName jerseyNumber")
       .populate("relatedPlayerId", "fullName jerseyNumber")
+      .populate("officialId", "name")
+      .populate("voidedBy", "name")
       .sort({ _id: 1 })
       .limit(1000)
       .lean();

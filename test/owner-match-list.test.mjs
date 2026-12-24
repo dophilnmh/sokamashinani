@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ownerMatchCursorFilter, ownerMatchFilters, sortOwnerMatches } from "../src/app/lib/owner-match-list.mjs";
+import { mergeUpdatedOwnerMatch, ownerMatchCursorFilter, ownerMatchFilters, sortOwnerMatches } from "../src/app/lib/owner-match-list.mjs";
 import { standaloneViewFilter } from "../src/app/lib/standalone-matches.mjs";
 
 test("owner views cover today's Nairobi day and past results without tournament ownership filters", () => {
@@ -40,4 +40,29 @@ test("match cursor and merge ordering retain ties across both match collections"
     updatedAt: new Date(date), _id: id,
   });
   assert.deepEqual(ownerMatchCursorFilter(null, "standalone"), {});
+});
+
+test("refreshing selected match scores preserves populated tournament and organiser details", () => {
+  const original = {
+    _id: "match-1",
+    kind: "tournament",
+    tournamentId: { _id: "cup", name: "County Cup" },
+    organizationId: { _id: "organiser", name: "Local organisers" },
+    homeTeamId: { _id: "home", teamName: "Home" },
+    awayTeamId: { _id: "away", teamName: "Away" },
+    homeScore: 0,
+    awayScore: 0,
+  };
+  const updated = mergeUpdatedOwnerMatch(original, {
+    tournamentId: "cup",
+    organizationId: "organiser",
+    homeScore: 2,
+    awayScore: 1,
+    status: "live",
+  });
+  assert.equal(updated.homeScore, 2);
+  assert.equal(updated.awayScore, 1);
+  assert.equal(updated.tournamentId.name, "County Cup");
+  assert.equal(updated.organizationId.name, "Local organisers");
+  assert.equal(updated.homeTeamId.teamName, "Home");
 });

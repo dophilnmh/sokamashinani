@@ -16,8 +16,8 @@ export async function GET(request) {
     if (matchId && !isValidObjectId(matchId)) throw new ApiError(400, "Invalid match ID.");
     await connect();
     const matches = await StandaloneMatch.find(matchId ? { _id: matchId } : {})
-      .populate("homeTeamId", "teamName")
-      .populate("awayTeamId", "teamName")
+      .populate("homeTeamId", "teamName logoUrl")
+      .populate("awayTeamId", "teamName logoUrl")
       .sort({ kickoffAt: -1 })
       .limit(200)
       .lean();

@@ -35,7 +35,7 @@ const roleNavigation = {
     ["/owner/revenue", "Revenue overview", TrendingUp],
     ["/owner/tournaments", "Tournament approvals", Trophy],
     ["/owner/competition", "Competition operations", Building2],
-    ["/owner/matches", "Match management", ClipboardList],
+    ["/owner/matches", "Livescore Update", ClipboardList],
     ["/owner/standalone-matches", "Standalone teams & matches", Users],
     ["/owner/live", "Live broadcasts", Radio],
     ["/owner/media-applications", "Broadcaster applications", Radio],

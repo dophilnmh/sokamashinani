@@ -1,18 +1,56 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CalendarDays, ClipboardList, Trophy } from "lucide-react";
+import { CalendarDays, ChevronRight, Clock3, History, Radio, RefreshCw, Shield, Trophy } from "lucide-react";
+import { mergeUpdatedOwnerMatch } from "@/app/lib/owner-match-list.mjs";
+import { MatchControlDashboard } from "@/components/dashboard/MatchDashboards";
+import StandaloneMatchManagement from "@/components/dashboard/StandaloneMatchManagement";
 
 const views = [
-  { id: "today", label: "Today's matches" },
-  { id: "upcoming", label: "Upcoming matches" },
-  { id: "previous", label: "Previous matches" },
+  { id: "upcoming", label: "Upcoming Matches", icon: CalendarDays },
+  { id: "today", label: "Today's Matches", icon: Radio },
+  { id: "previous", label: "Previous Matches", icon: History },
 ];
+
+function matchKey(match) {
+  return `${match.kind}-${match._id}`;
+}
+
+function formatKickoff(value) {
+  if (!value) return "Kickoff not scheduled";
+  return new Intl.DateTimeFormat("en-KE", {
+    timeZone: "Africa/Nairobi",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value)) + " EAT";
+}
+
+function TeamBadge({ team }) {
+  const [failedLogo, setFailedLogo] = useState("");
+  const initials = (team?.teamName || "Team").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  if (team?.logoUrl && failedLogo !== team.logoUrl) {
+    return <Image src={team.logoUrl} alt="" width={40} height={40} className="size-10 shrink-0 object-contain" onError={() => setFailedLogo(team.logoUrl)} />;
+  }
+  return <span aria-hidden="true" className="relative flex size-10 shrink-0 items-center justify-center">
+    <Shield className="absolute size-10 fill-emerald-800 text-emerald-400" />
+    <span className="relative text-[10px] font-bold text-white">{initials}</span>
+  </span>;
+}
+
+function MatchStatus({ match }) {
+  const live = ["live", "paused", "half_time", "extra_time", "penalty_shootout"].includes(match.status);
+  const finished = ["completed", "full_time"].includes(match.status);
+  return <span className={`inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase ${live ? "bg-green-600 text-white" : finished ? "bg-slate-600 text-white" : "bg-blue-800 text-blue-50"}`}>
+    {live ? match.status.replaceAll("_", " ") : finished ? "Finished" : match.status.replaceAll("_", " ")}
+  </span>;
+}
 
 export default function OwnerMatchManagement() {
   const [view, setView] = useState("today");
   const [data, setData] = useState(null);
+  const [selectedKey, setSelectedKey] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const generation = useRef(0);
@@ -61,42 +99,73 @@ export default function OwnerMatchManagement() {
     return () => { active = false; generation.current += 1; controller.abort(); };
   }, [view]);
 
+  const selected = data?.matches.find((match) => matchKey(match) === selectedKey) || data?.matches[0];
+  const viewLabel = views.find((item) => item.id === view).label;
+
+  function updateMatch(kind, id, updated) {
+    setData((current) => {
+      if (!current) return current;
+      const exists = current.matches.some((match) => match.kind === kind && match._id === id);
+      if (!exists) return current;
+      return {
+        ...current,
+        total: updated ? current.total : Math.max(0, current.total - 1),
+        matches: updated
+          ? current.matches.map((match) => match.kind === kind && match._id === id ? mergeUpdatedOwnerMatch(match, updated) : match)
+          : current.matches.filter((match) => match.kind !== kind || match._id !== id),
+      };
+    });
+  }
+
   return (
-    <section className="space-y-5">
-      <header className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/15 via-card to-card p-5">
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">System owner workspace</p>
-        <h1 className="mt-2 text-2xl font-bold">Match management</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Manage matches across all tournaments and organisers, including standalone matches.</p>
+    <section className="space-y-4">
+      <header className="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-900 via-green-950 to-[#071b18] p-5 text-white sm:p-6">
+        <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">System owner workspace</p>
+        <h1 className="mt-2 font-sans text-2xl font-black">Livescore Update</h1>
+        <p className="mt-1 text-sm text-white/75">Manage matches and events across all tournaments and organisers.</p>
       </header>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="flex items-center gap-3 rounded-xl border bg-card p-4"><Trophy className="text-primary" aria-hidden="true" /><div><p className="text-xl font-bold">{data?.tournamentTotal ?? "—"}</p><p className="text-sm text-muted-foreground">Platform tournaments</p></div></div>
-        <div className="flex items-center gap-3 rounded-xl border bg-card p-4"><CalendarDays className="text-primary" aria-hidden="true" /><div><p className="text-xl font-bold">{data?.total ?? "—"}</p><p className="text-sm text-muted-foreground">{views.find((item) => item.id === view).label}</p></div></div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Livescore match views" className="flex flex-wrap gap-2">
+          {views.map(({ id, label, icon: Icon }) => <button key={id} type="button" onClick={() => { setSelectedKey(""); setView(id); }} aria-pressed={view === id} className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-bold transition ${view === id ? "bg-green-600 text-white" : "border border-slate-700 bg-[#101b30] text-slate-200 hover:bg-slate-700"}`}>
+            <Icon aria-hidden="true" className="size-4" />{label}{view === id && data && <span className="rounded-full bg-white/15 px-2 text-xs">{data.total}</span>}
+          </button>)}
+        </nav>
+        <button type="button" disabled={loading} onClick={() => load()} className="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-semibold disabled:opacity-50"><RefreshCw aria-hidden="true" className="size-4" />Refresh</button>
       </div>
-      <nav aria-label="Match management views" className="flex flex-wrap gap-2">
-        {views.map((item) => <button key={item.id} type="button" onClick={() => setView(item.id)} aria-pressed={view === item.id} className={`rounded-lg px-4 py-2 text-sm font-semibold ${view === item.id ? "bg-primary text-primary-foreground" : "border bg-card hover:bg-secondary"}`}>{item.label}</button>)}
-      </nav>
+
       {error && <p role="alert" className="rounded-lg border border-destructive/40 p-3 text-sm text-destructive">{error}</p>}
-      <section className="overflow-hidden rounded-xl border bg-card">
-        <div className="flex items-center justify-between gap-3 border-b p-4">
-          <h2 className="flex items-center gap-2 font-semibold"><ClipboardList className="size-5 text-primary" aria-hidden="true" />{views.find((item) => item.id === view).label}</h2>
-          <button type="button" disabled={loading} onClick={() => load()} className="rounded border px-3 py-1.5 text-sm disabled:opacity-50">Refresh</button>
-        </div>
-        {loading && !data ? <p role="status" className="p-4 text-sm text-muted-foreground">Loading matches…</p> : data?.matches.length ? (
-          <ul className="divide-y">
-            {data.matches.map((match) => (
-              <li key={`${match.kind}-${match._id}`} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <div className="min-w-0">
-                  <p className="break-words font-semibold">{match.homeTeamId?.teamName || "Home team"} <span className="tabular-nums">{match.homeScore} – {match.awayScore}</span> {match.awayTeamId?.teamName || "TBD"}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{match.kind === "tournament" ? match.tournamentId?.name || "Tournament unavailable" : "Standalone match"} · {match.organizationId?.name || match.createdBy?.name || "Organisation unavailable"}{match.kind === "tournament" && match.tournamentId?.createdBy?.name ? ` · ${match.tournamentId.createdBy.name}` : ""}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{match.kickoffAt ? new Date(match.kickoffAt).toLocaleString() : "Kickoff not scheduled"} · {match.status.replaceAll("_", " ")}{match.venue ? ` · ${match.venue}` : ""}</p>
-                </div>
-                <Link href={match.kind === "tournament" ? `/matches/${match._id}/control` : `/owner/standalone-matches?match=${match._id}#matches`} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Manage match</Link>
-              </li>
-            ))}
-          </ul>
-        ) : !loading && !error ? <p className="p-4 text-sm text-muted-foreground">No matches in this view.</p> : null}
-        {data?.nextCursor && <div className="border-t p-4"><button type="button" disabled={loading} onClick={() => load(data.nextCursor)} className="rounded border px-4 py-2 text-sm disabled:opacity-50">{loading ? "Loading…" : "Load more"}</button></div>}
-      </section>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.4fr)]">
+        <section aria-label={viewLabel} className="min-w-0 space-y-2">
+          {loading && !data ? <p role="status" className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">Loading matches…</p> : data?.matches.length ? (
+            <ul className="space-y-2">
+              {data.matches.map((match) => {
+                const isSelected = selected && matchKey(selected) === matchKey(match);
+                return <li key={matchKey(match)}>
+                  <button type="button" aria-pressed={isSelected} onClick={() => setSelectedKey(matchKey(match))} className={`w-full rounded-xl border p-3 text-left text-white transition ${isSelected ? "border-green-500 bg-emerald-950 ring-1 ring-green-500" : "border-slate-700 bg-[#0b1629] hover:border-emerald-500/60"}`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2"><MatchStatus match={match} /><span className="text-xs text-slate-300">{match.kind === "tournament" ? match.tournamentId?.name || "Tournament unavailable" : "Standalone match"}</span></div>
+                    <div className="mt-3 flex items-center gap-2"><TeamBadge team={match.homeTeamId} /><span className="min-w-0 flex-1 break-words text-sm font-semibold">{match.homeTeamId?.teamName || "Home team"}</span><span className="shrink-0 text-lg font-bold tabular-nums">{match.homeScore} – {match.awayScore}</span><span className="min-w-0 flex-1 break-words text-right text-sm font-semibold">{match.awayTeamId?.teamName || "TBD"}</span><TeamBadge team={match.awayTeamId} /><ChevronRight aria-hidden="true" className="size-4 shrink-0 text-slate-400" /></div>
+                    <p className="mt-3 flex items-center gap-1 text-xs text-slate-300"><Clock3 aria-hidden="true" className="size-3" />{formatKickoff(match.kickoffAt)}</p>
+                  </button>
+                </li>;
+              })}
+            </ul>
+          ) : !loading && !error ? <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">No matches in this view.</p> : null}
+          {data?.nextCursor && <button type="button" disabled={loading} onClick={() => load(data.nextCursor)} className="w-full rounded-lg border px-4 py-2 text-sm disabled:opacity-50">{loading ? "Loading…" : "Load more"}</button>}
+        </section>
+
+        {selected ? <section aria-label="Selected match" className="min-w-0 space-y-4 rounded-xl border border-slate-700 bg-[#0b1629] p-4 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><MatchStatus match={selected} /><span className="text-sm font-semibold">{selected.kind === "tournament" ? selected.tournamentId?.name || "Tournament unavailable" : "Standalone match"}</span></div><span className="text-xs text-slate-400">Match ID: {selected._id}</span></div>
+          <div className="flex items-center justify-center gap-3 text-center sm:gap-5"><TeamBadge team={selected.homeTeamId} /><span className="min-w-0 flex-1 break-words text-sm font-semibold">{selected.homeTeamId?.teamName || "Home team"}</span><strong className="rounded-lg border border-green-500 bg-green-950 px-4 py-2 text-2xl tabular-nums">{selected.homeScore} – {selected.awayScore}</strong><span className="min-w-0 flex-1 break-words text-sm font-semibold">{selected.awayTeamId?.teamName || "TBD"}</span><TeamBadge team={selected.awayTeamId} /></div>
+          <p className="text-center text-xs text-slate-300">{formatKickoff(selected.kickoffAt)}{selected.venue ? ` · ${selected.venue}` : ""}</p>
+          <p className="flex items-center gap-2 text-xs text-slate-300"><Trophy aria-hidden="true" className="size-4" />{selected.organizationId?.name || selected.createdBy?.name || "Organisation unavailable"}{selected.kind === "tournament" && selected.tournamentId?.createdBy?.name ? ` · ${selected.tournamentId.createdBy.name}` : ""}</p>
+          <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">Scores follow recorded goals. Tournament event deletion and some post-FT corrections are not available; corrections may require result reapproval and are blocked after a bracket advances. Standalone substitutions are not supported.</p>
+          <Link href="/owner/audit" className="inline-flex text-xs font-semibold text-emerald-300 underline underline-offset-4">View platform audit activity</Link>
+          {selected.kind === "tournament"
+            ? <MatchControlDashboard key={matchKey(selected)} matchId={selected._id} onUpdated={(id, updated) => updateMatch("tournament", id, updated)} />
+            : <StandaloneMatchManagement key={matchKey(selected)} matchId={selected._id} compact onUpdated={(id, updated) => updateMatch("standalone", id, updated)} />}
+        </section> : <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Select a match to view its controls.</p>}
+      </div>
     </section>
   );
 }

@@ -3,6 +3,21 @@ import { standaloneViewFilter } from "./standalone-matches.mjs";
 
 export const OWNER_MATCH_PAGE_SIZE = 20;
 
+export function mergeUpdatedOwnerMatch(match, updated) {
+  return {
+    ...match,
+    homeTeamId: updated.homeTeamId || match.homeTeamId,
+    awayTeamId: updated.awayTeamId || match.awayTeamId,
+    homeScore: updated.homeScore,
+    awayScore: updated.awayScore,
+    status: updated.status,
+    kickoffAt: updated.kickoffAt,
+    venue: updated.venue,
+    timeLabel: updated.timeLabel,
+    clock: updated.clock,
+  };
+}
+
 export function ownerMatchFilters(view, now = new Date()) {
   const { start, end } = getNairobiDayRange(now);
   if (view === "today") {

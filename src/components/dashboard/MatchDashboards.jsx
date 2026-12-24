@@ -798,7 +798,7 @@ export function PublicTournamentFixtures({ tournamentId }) {
   );
 }
 
-export function MatchControlDashboard({ matchId }) {
+export function MatchControlDashboard({ matchId, onUpdated }) {
   const [data, setData] = useState(null);
   const [lineups, setLineups] = useState(null);
   const [error, setError] = useState("");
@@ -818,6 +818,7 @@ export function MatchControlDashboard({ matchId }) {
     ]);
     setData(matchState);
     setLineups(lineupData);
+    return matchState;
   }, [matchId]);
   useEffect(() => {
     refresh().catch((requestError) => setError(requestError.message));
@@ -869,7 +870,8 @@ export function MatchControlDashboard({ matchId }) {
         body: JSON.stringify({ action, idempotencyKey: crypto.randomUUID(), ...extra }),
       });
       setMessage(`Match ${action.replaceAll("_", " ")} recorded.`);
-      await refresh();
+      const updated = await refresh();
+      onUpdated?.(matchId, updated.match);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -896,7 +898,8 @@ export function MatchControlDashboard({ matchId }) {
         }),
       });
       setMessage("Match event recorded.");
-      await refresh();
+      const updated = await refresh();
+      onUpdated?.(matchId, updated.match);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -927,7 +930,8 @@ export function MatchControlDashboard({ matchId }) {
         }),
       });
       setMessage("Event correction recorded. The original remains in the audit history.");
-      await refresh();
+      const updated = await refresh();
+      onUpdated?.(matchId, updated.match);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -1069,7 +1073,10 @@ export function MatchControlDashboard({ matchId }) {
       </form>
       <section>
         <h2 className="font-semibold">Event audit history</h2>
-        <ol className="mt-2 space-y-2">{[...events].reverse().map((event) => <li key={event._id} className={`rounded border p-2 text-sm ${event.voidedAt ? "opacity-60 line-through" : ""}`}>{event.minute}:{String(event.seconds).padStart(2, "0")} · {event.type.replaceAll("_", " ")} {event.playerId?.fullName || ""} {event.description}</li>)}</ol>
+        <ol className="mt-2 space-y-2">{[...events].reverse().map((event) => <li key={event._id} className="rounded border p-2 text-sm">
+          <p className={event.voidedAt ? "opacity-60 line-through" : ""}>{event.minute}:{String(event.seconds).padStart(2, "0")} · {event.type.replaceAll("_", " ")} {event.playerId?.fullName || ""} {event.description}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Recorded by {event.officialId?.name || "Unknown user"}{event.createdAt ? ` · ${new Date(event.createdAt).toLocaleString()}` : ""}{event.voidedAt ? ` · Voided by ${event.voidedBy?.name || "Unknown user"} · ${new Date(event.voidedAt).toLocaleString()}` : ""}</p>
+        </li>)}</ol>
       </section>
     </section>
   );

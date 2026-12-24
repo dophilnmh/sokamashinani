@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CalendarDays, ClipboardList, Radio, Trophy, Users } from "lucide-react";
+import { CardsIcon, FootballIcon, MatchControlNavigation } from "@/components/dashboard/MatchIcons";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import counties from "@/lib/kenyan_counties.json";
 import wardsByCounty from "@/lib/kenyan_wards.json";
@@ -223,6 +224,7 @@ export default function StandaloneMatchManagement({ matchId = "", compact = fals
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [teamPage, setTeamPage] = useState(0);
+  const [controlTab, setControlTab] = useState("match");
   const matchesUrl = matchId ? `/api/owner/standalone-matches?match=${encodeURIComponent(matchId)}` : "/api/owner/standalone-matches";
 
   const refresh = useCallback(async () => {
@@ -285,22 +287,24 @@ export default function StandaloneMatchManagement({ matchId = "", compact = fals
   const scheduledCount = matches.filter((match) => match.status === "scheduled").length;
   const activeCount = matches.filter((match) => !["scheduled", "completed"].includes(match.status)).length;
 
-  function matchActions(match) {
+  function matchActions(match, category = "all") {
     return <div className="flex flex-wrap gap-2">
-      <Link href={`/matches/standalone/${match._id}`} className={buttonClass}>Public match</Link>
-      {match.status === "scheduled" && <button onClick={() => open({ type: "squad", match })} className={buttonClass}>Match squad</button>}
-      {match.status !== "completed" && <button onClick={() => open({ type: "match", match })} className={buttonClass}>Edit match / timing</button>}
-      {match.status === "scheduled" && <button disabled={busy} onClick={() => { if (window.confirm("Delete this scheduled match?")) perform(`/api/owner/standalone-matches/${match._id}`, "DELETE", null, "Match deleted."); }} className={buttonClass}>Delete match</button>}
-      {match.status !== "scheduled" && <button onClick={() => open({ type: "goal", match })} className={buttonClass}>Record goal</button>}
-      {match.status !== "scheduled" && <button onClick={() => open({ type: "card", match })} className={buttonClass}>Record card</button>}
-      {match.status !== "scheduled" && match.status !== "completed" && <button disabled={busy} onClick={() => { if (window.confirm("Mark this match as completed?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "complete" }, "Match completed."); }} className={buttonClass}>End match</button>}
+      {(category === "all" || category === "match") && <>
+        <Link href={`/matches/standalone/${match._id}`} className={buttonClass}>Public match</Link>
+        {match.status === "scheduled" && <button onClick={() => open({ type: "squad", match })} className={buttonClass}>Match squad</button>}
+        {match.status !== "completed" && <button onClick={() => open({ type: "match", match })} className={buttonClass}>Edit match / timing</button>}
+        {match.status === "scheduled" && <button disabled={busy} onClick={() => { if (window.confirm("Delete this scheduled match?")) perform(`/api/owner/standalone-matches/${match._id}`, "DELETE", null, "Match deleted."); }} className={buttonClass}>Delete match</button>}
+        {match.status !== "scheduled" && match.status !== "completed" && <button disabled={busy} onClick={() => { if (window.confirm("Mark this match as completed?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "complete" }, "Match completed."); }} className={buttonClass}>End match</button>}
+      </>}
+      {(category === "all" || category === "goals") && match.status !== "scheduled" && <button onClick={() => open({ type: "goal", match })} className={`${buttonClass} inline-flex items-center gap-2`}><FootballIcon className="size-4" />Record goal</button>}
+      {(category === "all" || category === "cards") && match.status !== "scheduled" && <button onClick={() => open({ type: "card", match })} className={`${buttonClass} inline-flex items-center gap-2`}><CardsIcon className="size-4" />Record card</button>}
     </div>;
   }
 
-  function matchEvents(match) {
+  function matchEvents(match, category = "all") {
     return <>
-      {(match.goals || []).map((goal) => <div key={goal._id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><span>{goal.minute}&apos; · {goal.scorerName}{goal.assistName ? ` (assist: ${goal.assistName})` : ""}</span><button onClick={() => open({ type: "goal", match, goal })} className={buttonClass}>Edit goal</button><button disabled={busy} onClick={() => { if (window.confirm("Remove this goal and adjust the score?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "delete_goal", goalId: goal._id }, "Goal removed."); }} className={buttonClass}>Delete goal</button></div>)}
-      {(match.cards || []).map((card) => <div key={card._id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><span>{card.minute}&apos; · {card.playerName} · {card.type === "yellow_card" ? "Yellow card" : "Red card"}</span><button onClick={() => open({ type: "card", match, card })} className={buttonClass}>Edit card</button><button disabled={busy} onClick={() => { if (window.confirm("Remove this card?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "delete_card", cardId: card._id }, "Card removed."); }} className={buttonClass}>Delete card</button></div>)}
+      {(category === "all" || category === "goals") && (match.goals || []).map((goal) => <div key={goal._id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><FootballIcon className="size-4 shrink-0" /><span>{goal.minute}&apos; · {goal.scorerName}{goal.assistName ? ` (assist: ${goal.assistName})` : ""}</span><button onClick={() => open({ type: "goal", match, goal })} className={buttonClass}>Edit goal</button><button disabled={busy} onClick={() => { if (window.confirm("Remove this goal and adjust the score?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "delete_goal", goalId: goal._id }, "Goal removed."); }} className={buttonClass}>Delete goal</button></div>)}
+      {(category === "all" || category === "cards") && (match.cards || []).map((card) => <div key={card._id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><CardsIcon className="size-4 shrink-0" /><span>{card.minute}&apos; · {card.playerName} · {card.type === "yellow_card" ? "Yellow card" : "Red card"}</span><button onClick={() => open({ type: "card", match, card })} className={buttonClass}>Edit card</button><button disabled={busy} onClick={() => { if (window.confirm("Remove this card?")) perform(`/api/owner/standalone-matches/${match._id}`, "PATCH", { action: "delete_card", cardId: card._id }, "Card removed."); }} className={buttonClass}>Delete card</button></div>)}
     </>;
   }
 
@@ -338,8 +342,15 @@ export default function StandaloneMatchManagement({ matchId = "", compact = fals
       <section id="matches" className="overflow-hidden rounded-xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 p-4"><h2 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-5 w-5 text-primary" aria-hidden="true" /> {compact ? "Match controls" : "Matches"}</h2>{!compact && <div className="flex gap-2">{matchId && <Link href="/owner/standalone-matches#matches" className={buttonClass}>Show recent matches</Link>}<button onClick={() => open({ type: "match" })} className={buttonClass}>Schedule match</button></div>}</div>
         {compact ? matches.map((match) => <div key={match._id} className="space-y-4 p-4">
-          {matchActions(match)}
-          <div><h3 className="mb-2 font-semibold">Match events</h3>{match.goals?.length || match.cards?.length ? matchEvents(match) : <p className="text-sm text-muted-foreground">No goals or cards recorded.</p>}</div>
+          <MatchControlNavigation value={controlTab} onChange={setControlTab} />
+          {controlTab !== "events" && matchActions(match, controlTab)}
+          {controlTab !== "match" && <div>
+            <h3 className="mb-2 font-semibold">{controlTab === "goals" ? "Goals" : controlTab === "cards" ? "Cards" : "Match events"}</h3>
+            {(controlTab === "goals" ? match.goals?.length : controlTab === "cards" ? match.cards?.length : match.goals?.length || match.cards?.length)
+              ? matchEvents(match, controlTab === "events" ? "all" : controlTab)
+              : <p className="text-sm text-muted-foreground">No {controlTab === "goals" ? "goals" : controlTab === "cards" ? "cards" : "goals or cards"} recorded.</p>}
+            {match.status === "scheduled" && controlTab !== "events" && <p className="mt-2 text-sm text-muted-foreground">Events can be recorded after kickoff.</p>}
+          </div>}
         </div>) : <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-sm">
           <thead className="bg-secondary text-muted-foreground"><tr><th className="p-3">Match</th><th className="p-3">Date &amp; time</th><th className="p-3">Venue</th><th className="p-3">Status</th><th className="p-3">Actions</th></tr></thead>
           <tbody>{matches.map((match) => <Fragment key={match._id}>

@@ -7,6 +7,7 @@ import { CalendarDays, ChevronRight, Clock3, History, Radio, RefreshCw, Shield, 
 import { loadInitialOwnerMatches, loadOwnerMatchView, mergeUpdatedOwnerMatch } from "@/app/lib/owner-match-list.mjs";
 import { MatchControlDashboard } from "@/components/dashboard/MatchDashboards";
 import StandaloneMatchManagement from "@/components/dashboard/StandaloneMatchManagement";
+import { FootballIcon } from "@/components/dashboard/MatchIcons";
 
 const views = [
   { id: "upcoming", label: "Upcoming Matches", icon: CalendarDays },
@@ -121,10 +122,13 @@ export default function OwnerMatchManagement() {
 
   return (
     <section className="space-y-4">
-      <header className="rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-900 via-green-950 to-[#071b18] p-5 text-white sm:p-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">System owner workspace</p>
-        <h1 className="mt-2 font-sans text-2xl font-black">Livescore Update</h1>
-        <p className="mt-1 text-sm text-white/75">Manage matches and events across all tournaments and organisers.</p>
+      <header className="flex items-center gap-4 rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-900 via-green-950 to-[#071b18] p-5 text-white sm:p-6">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-emerald-400/50 bg-emerald-400/10 text-emerald-300"><FootballIcon className="size-8" /></span>
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-emerald-300">System owner workspace</p>
+          <h1 className="mt-2 font-sans text-2xl font-black">Livescore Update</h1>
+          <p className="mt-1 text-sm text-white/75">Manage matches and events across all tournaments and organisers.</p>
+        </div>
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -164,7 +168,7 @@ export default function OwnerMatchManagement() {
           <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-5 text-amber-100">Scores follow recorded goals. Tournament event deletion and some post-FT corrections are not available; corrections may require result reapproval and are blocked after a bracket advances. Standalone substitutions are not supported.</p>
           <Link href="/owner/audit" className="inline-flex text-xs font-semibold text-emerald-300 underline underline-offset-4">View platform audit activity</Link>
           {selected.kind === "tournament"
-            ? <MatchControlDashboard key={matchKey(selected)} matchId={selected._id} onUpdated={(id, updated) => updateMatch("tournament", id, updated)} />
+            ? <MatchControlDashboard key={matchKey(selected)} matchId={selected._id} embedded onUpdated={(id, updated) => updateMatch("tournament", id, updated)} />
             : <StandaloneMatchManagement key={matchKey(selected)} matchId={selected._id} compact onUpdated={(id, updated) => updateMatch("standalone", id, updated)} />}
         </section> : <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Select a match to view its controls.</p>}
       </div>

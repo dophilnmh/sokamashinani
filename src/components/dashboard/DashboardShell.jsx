@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { DASHBOARD_PATHS, USER_ROLES } from "@/app/lib/roles";
 import Brand from "@/components/Brand";
+import { FootballIcon } from "@/components/dashboard/MatchIcons";
 
 const roleNavigation = {
   [USER_ROLES.SYSTEM_OWNER]: [
@@ -35,7 +36,7 @@ const roleNavigation = {
     ["/owner/revenue", "Revenue overview", TrendingUp],
     ["/owner/tournaments", "Tournament approvals", Trophy],
     ["/owner/competition", "Competition operations", Building2],
-    ["/owner/matches", "Livescore Update", ClipboardList],
+    ["/owner/matches", "Livescore Update", FootballIcon],
     ["/owner/standalone-matches", "Standalone teams & matches", Users],
     ["/owner/live", "Live broadcasts", Radio],
     ["/owner/media-applications", "Broadcaster applications", Radio],
@@ -86,7 +87,9 @@ export default function DashboardShell({ role, name, children }) {
           onClick={() => setMobileMenuOpen(false)}
           className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
             active
-              ? "bg-primary/10 text-primary"
+              ? role === USER_ROLES.SYSTEM_OWNER
+                ? "bg-emerald-600/25 text-emerald-300 ring-1 ring-emerald-500/30"
+                : "bg-primary/10 text-primary"
               : "text-muted-foreground hover:bg-secondary hover:text-foreground"
           }`}
         >

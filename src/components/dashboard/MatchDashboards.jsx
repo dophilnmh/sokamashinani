@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CardsIcon, FootballIcon, MatchControlNavigation } from "@/components/dashboard/MatchIcons";
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -798,7 +799,7 @@ export function PublicTournamentFixtures({ tournamentId }) {
   );
 }
 
-export function MatchControlDashboard({ matchId, onUpdated }) {
+export function MatchControlDashboard({ matchId, onUpdated, embedded = false }) {
   const [data, setData] = useState(null);
   const [lineups, setLineups] = useState(null);
   const [error, setError] = useState("");
@@ -810,6 +811,7 @@ export function MatchControlDashboard({ matchId, onUpdated }) {
   const [assistPlayerId, setAssistPlayerId] = useState("");
   const [correctionTeamId, setCorrectionTeamId] = useState("");
   const [correctionPlayerId, setCorrectionPlayerId] = useState("");
+  const [controlTab, setControlTab] = useState("match");
 
   const refresh = useCallback(async () => {
     const [matchState, lineupData] = await Promise.all([
@@ -854,11 +856,12 @@ export function MatchControlDashboard({ matchId, onUpdated }) {
 
   useEffect(() => {
     if (data?.match.status === "penalty_shootout") {
-      setEventType("penalty_scored");
+      if (!eventType.startsWith("penalty_")) setEventType("penalty_scored");
+      if (["cards", "substitutions"].includes(controlTab)) setControlTab("goals");
     } else if (eventType.startsWith("penalty_")) {
       setEventType("goal");
     }
-  }, [data?.match.status, eventType]);
+  }, [data?.match.status, eventType, controlTab]);
 
   async function control(action, extra = {}) {
     setBusy(true);
@@ -941,6 +944,20 @@ export function MatchControlDashboard({ matchId, onUpdated }) {
 
   if (!data) return <ErrorMessage>{error || "Loading match control…"}</ErrorMessage>;
   const { match, events, clock, penaltyScore } = data;
+  const penaltyShootout = match.status === "penalty_shootout";
+  const activeTab = penaltyShootout && ["cards", "substitutions"].includes(controlTab) ? "goals" : controlTab;
+  const allEventTypes = penaltyShootout ? ["penalty_scored", "penalty_missed"] : ["goal", "own_goal", "yellow_card", "red_card", "substitution", "injury"];
+  const eventTypes = !embedded || activeTab === "events" ? allEventTypes
+    : activeTab === "goals" ? allEventTypes.filter((type) => ["goal", "own_goal", "penalty_scored", "penalty_missed"].includes(type))
+      : activeTab === "cards" ? allEventTypes.filter((type) => ["yellow_card", "red_card"].includes(type))
+        : activeTab === "substitutions" ? ["substitution"] : allEventTypes;
+
+  function selectControlTab(tab) {
+    setControlTab(tab);
+    if (tab === "goals") setEventType(penaltyShootout ? "penalty_scored" : "goal");
+    if (tab === "cards") setEventType("yellow_card");
+    if (tab === "substitutions") setEventType("substitution");
+  }
   const possibleActions = {
     scheduled: [
       ...(match.matchSheetConfirmedAt ? ["start"] : []),
@@ -972,6 +989,7 @@ export function MatchControlDashboard({ matchId, onUpdated }) {
       </header>
       <ErrorMessage>{error}</ErrorMessage>
       {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+      {embedded && <MatchControlNavigation value={activeTab} onChange={selectControlTab} substitutions penaltyShootout={penaltyShootout} />}
       <div className="rounded-xl border p-4 text-center">
         <p className="text-3xl font-bold tabular-nums">{match.homeScore} – {match.awayScore}</p>
         {(match.status === "penalty_shootout" ||
@@ -984,6 +1002,7 @@ export function MatchControlDashboard({ matchId, onUpdated }) {
         <p className="mt-1 text-2xl font-semibold tabular-nums">{clock.timeLabel} · {match.status}</p>
         <p className="text-xs text-muted-foreground">Server clock · {clock.period.replaceAll("_", " ")}</p>
       </div>
+      <div hidden={embedded && activeTab !== "match"} className="space-y-5">
       <div className="flex flex-wrap gap-2">
         {possibleActions.filter((action) => !["postpone", "award_walkover"].includes(action)).map((action) => (
           <button key={action} disabled={busy} onClick={() => control(action)} className="rounded border px-3 py-2 text-sm disabled:opacity-50">
@@ -1050,9 +1069,11 @@ export function MatchControlDashboard({ matchId, onUpdated }) {
           <button disabled={busy} className="rounded bg-primary px-3 py-2 text-primary-foreground">Finalize result</button>
         </form>
       )}
+      </div>
+      <div hidden={embedded && activeTab === "match"}>
       <form onSubmit={submitEvent} className="grid gap-3 rounded-lg border p-4 md:grid-cols-2">
         <h2 className="font-semibold md:col-span-2">Record match event</h2>
-        <label className="space-y-1 text-sm"><span>Event</span><select value={eventType} onChange={(event) => setEventType(event.target.value)} className="w-full rounded border bg-background px-3 py-2">{(match.status === "penalty_shootout" ? ["penalty_scored", "penalty_missed"] : ["goal", "own_goal", "yellow_card", "red_card", "substitution", "injury"]).map((type) => <option key={type} value={type}>{type.replaceAll("_", " ")}</option>)}</select></label>
+        <label className="space-y-1 text-sm"><span>Event</span><select value={eventType} onChange={(event) => setEventType(event.target.value)} className="w-full rounded border bg-background px-3 py-2">{eventTypes.map((type) => <option key={type} value={type}>{type.replaceAll("_", " ")}</option>)}</select></label>
         <label className="space-y-1 text-sm"><span>Team</span><select value={teamId} onChange={(event) => { setTeamId(event.target.value); setPlayerId(""); setAssistPlayerId(""); }} className="w-full rounded border bg-background px-3 py-2">{activeTeams.map(({ team }) => <option key={objectId(team)} value={objectId(team)}>{team.teamName}</option>)}</select></label>
         <label className="space-y-1 text-sm"><span>Player</span><select required value={playerId} onChange={(event) => setPlayerId(event.target.value)} className="w-full rounded border bg-background px-3 py-2"><option value="">Select player</option>{players.map((player) => <option key={objectId(player)} value={objectId(player)}>{PlayerOption({ player })}</option>)}</select></label>
         {eventType === "goal" && <label className="space-y-1 text-sm"><span>Assist (optional)</span><select value={assistPlayerId} onChange={(event) => setAssistPlayerId(event.target.value)} className="w-full rounded border bg-background px-3 py-2"><option value="">No assist</option>{players.filter(({ _id }) => objectId(_id) !== playerId).map((player) => <option key={objectId(player)} value={objectId(player)}>{PlayerOption({ player })}</option>)}</select></label>}
@@ -1060,6 +1081,8 @@ export function MatchControlDashboard({ matchId, onUpdated }) {
         <label className="space-y-1 text-sm md:col-span-2"><span>Description (optional)</span><input name="description" maxLength={500} className="w-full rounded border bg-background px-3 py-2" /></label>
         <button disabled={busy || !["live", "paused", "half_time", "extra_time", "penalty_shootout"].includes(match.status)} className="rounded bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50 md:col-span-2">Record event at server match time</button>
       </form>
+      </div>
+      <div hidden={embedded && activeTab !== "events"} className="space-y-5">
       <form onSubmit={submitCorrection} className="grid gap-3 rounded-lg border p-4 md:grid-cols-3">
         <h2 className="font-semibold md:col-span-3">Correct a recorded event</h2>
         <label className="space-y-1 text-sm"><span>Event to correct</span><select name="eventId" required className="w-full rounded border bg-background px-3 py-2"><option value="">Select event</option>{events.filter(({ voidedAt, type }) => !voidedAt && ["goal", "own_goal", "penalty_scored", "penalty_missed", "yellow_card", "red_card", "injury"].includes(type)).map((event) => <option key={event._id} value={event._id}>{event.minute}:{String(event.seconds).padStart(2, "0")} · {event.type}</option>)}</select></label>
@@ -1074,10 +1097,14 @@ export function MatchControlDashboard({ matchId, onUpdated }) {
       <section>
         <h2 className="font-semibold">Event audit history</h2>
         <ol className="mt-2 space-y-2">{[...events].reverse().map((event) => <li key={event._id} className="rounded border p-2 text-sm">
-          <p className={event.voidedAt ? "opacity-60 line-through" : ""}>{event.minute}:{String(event.seconds).padStart(2, "0")} · {event.type.replaceAll("_", " ")} {event.playerId?.fullName || ""} {event.description}</p>
+          <p className={`flex items-center gap-2 ${event.voidedAt ? "opacity-60 line-through" : ""}`}>
+            {embedded && (["goal", "own_goal", "penalty_scored", "penalty_missed"].includes(event.type) ? <FootballIcon className="size-4 shrink-0" /> : ["yellow_card", "red_card"].includes(event.type) ? <CardsIcon className="size-4 shrink-0" /> : null)}
+            <span>{event.minute}:{String(event.seconds).padStart(2, "0")} · {event.type.replaceAll("_", " ")} {event.playerId?.fullName || ""} {event.description}</span>
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">Recorded by {event.officialId?.name || "Unknown user"}{event.createdAt ? ` · ${new Date(event.createdAt).toLocaleString()}` : ""}{event.voidedAt ? ` · Voided by ${event.voidedBy?.name || "Unknown user"} · ${new Date(event.voidedAt).toLocaleString()}` : ""}</p>
         </li>)}</ol>
       </section>
+      </div>
     </section>
   );
 }

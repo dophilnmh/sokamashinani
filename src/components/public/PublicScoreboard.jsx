@@ -4,12 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { CalendarDays, ChevronDown, CirclePlay, Home, Megaphone, Shield, Trophy } from "lucide-react";
-import { formatElapsedClock } from "@/app/lib/match-clock.mjs";
 import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
 import { groupMatchesByNairobiDay } from "@/app/lib/tournament-schedule.mjs";
 import { loadScoreboardMatches } from "@/app/lib/public-scoreboard.mjs";
 import ScoreboardHighlights from "@/components/highlights/ScoreboardHighlights";
 import InlineMatchDetails from "@/components/public/InlineMatchDetails";
+import MatchStatus from "@/components/MatchStatus";
 
 const VIEWS = [
   { id: "today", label: "Today", icon: Home },
@@ -65,15 +65,6 @@ function TeamName({ name }) {
   );
 }
 
-function statusLabel(status) {
-  if (status === "completed" || status === "full_time") return "FT";
-  if (status === "half_time") return "HT";
-  if (status === "penalty_shootout") return "PEN";
-  if (status === "postponed") return "Postponed";
-  if (LIVE_STATUSES.has(status)) return "LIVE";
-  return "Scheduled";
-}
-
 function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId }) {
   const clock = match.kind === "standalone" ? standaloneClockWithSeconds(match, now) : null;
   const status = clock?.status || match.status;
@@ -81,13 +72,6 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
   const result = view === "previous" || ["full_time", "completed"].includes(status);
   const homeScore = Number(match.homeScore) || 0;
   const awayScore = Number(match.awayScore) || 0;
-  const secondsUntilKickoff = Math.max(0, Math.floor((new Date(match.kickoffAt).getTime() - now) / 1000));
-  const countdown = secondsUntilKickoff >= 86400
-    ? `${Math.floor(secondsUntilKickoff / 86400)}d ${Math.floor(secondsUntilKickoff % 86400 / 3600)}h`
-    : `${String(Math.floor(secondsUntilKickoff / 3600)).padStart(2, "0")}:${String(Math.floor(secondsUntilKickoff % 3600 / 60)).padStart(2, "0")}:${String(secondsUntilKickoff % 60).padStart(2, "0")}`;
-  const tournamentMinute = match.clock
-    ? formatElapsedClock(match.clock.elapsedSeconds + (match.clock.running ? Math.max(0, now - receivedAt) / 1000 : 0))
-    : "";
 
   return (
     <>
@@ -119,17 +103,7 @@ function MatchRow({ match, view, now, receivedAt, expanded, onToggle, panelId })
               : "TBD"}
           </span>
         )}
-        <span
-          className={`mt-1 block break-words text-[9px] font-bold uppercase sm:text-[10px] ${
-            live || result ? "text-green-400" : "text-white/55"
-          }`}
-        >
-          {status === "half_time" ? "HT" : live
-            ? `${status === "paused" ? "PAUSED" : "LIVE"} · ${clock?.timeLabel || tournamentMinute || ""}`
-            : status === "scheduled" && match.kickoffAt && secondsUntilKickoff > 0
-              ? `Starts in ${countdown}`
-              : statusLabel(status)}
-        </span>
+        <MatchStatus match={match} now={now} receivedAt={receivedAt} className="mt-1 block break-words text-[9px] font-bold tabular-nums sm:text-[10px]" />
       </div>
       <div className="flex min-w-0 items-center justify-end gap-1.5 text-right sm:gap-3">
         <TeamName name={match.awayTeamId?.teamName || "Away team"} />
@@ -201,7 +175,7 @@ export default function PublicScoreboard({ initialView = "today" }) {
     setLoading(true);
     setError("");
     loadMatches();
-    if (["today", "live", "fixtures"].includes(initialView)) timer = setInterval(loadMatches, 20_000);
+    timer = setInterval(loadMatches, 20_000);
 
     return () => {
       active = false;

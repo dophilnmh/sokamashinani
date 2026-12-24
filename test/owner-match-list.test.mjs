@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadInitialOwnerMatches, loadOwnerMatchView, mergeUpdatedOwnerMatch, ownerMatchCursorFilter, ownerMatchFilters, sortOwnerMatches } from "../src/app/lib/owner-match-list.mjs";
+import { loadInitialOwnerMatches, loadOwnerMatchView, mergeUpdatedOwnerMatch, ownerMatchCursorFilter, ownerMatchFilters, refreshOwnerMatchPages, sortOwnerMatches } from "../src/app/lib/owner-match-list.mjs";
 import { standaloneViewFilter } from "../src/app/lib/standalone-matches.mjs";
 
 test("initial view selects today, then upcoming, then previous", async () => {
@@ -46,6 +46,27 @@ test("loading a manually selected view does not apply the initial fallback", asy
   });
   assert.deepEqual(result.matches, []);
   assert.deepEqual(calls, ["today"]);
+});
+
+test("refreshing owner matches keeps loaded pages and surfaces later-page failures", async () => {
+  const calls = [];
+  const cursor = { id: "page-1" };
+  const result = await refreshOwnerMatchPages("today", 3, {
+    fetchMatches: async (url) => {
+      calls.push(new URL(url, "http://localhost").searchParams.get("cursor"));
+      return { ok: true, json: async () => calls.length === 1
+        ? { matches: [{ _id: "a" }, { _id: "b" }], nextCursor: cursor, total: 4 }
+        : { matches: [{ _id: "c" }, { _id: "d" }], nextCursor: null, total: 4 } };
+    },
+  });
+  assert.deepEqual(result.matches.map(({ _id }) => _id), ["a", "b", "c", "d"]);
+  assert.deepEqual(calls, [null, JSON.stringify(cursor)]);
+  assert.equal(result.nextCursor, null);
+  await assert.rejects(refreshOwnerMatchPages("today", 3, {
+    fetchMatches: async (url) => new URL(url, "http://localhost").searchParams.has("cursor")
+      ? { ok: false, json: async () => ({ error: "Refresh failed." }) }
+      : { ok: true, json: async () => ({ matches: [{ _id: "a" }], nextCursor: cursor }) },
+  }), /Refresh failed/);
 });
 
 test("owner views cover today's Nairobi day and past results without tournament ownership filters", () => {

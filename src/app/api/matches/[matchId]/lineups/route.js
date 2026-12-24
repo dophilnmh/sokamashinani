@@ -7,6 +7,7 @@ import connect from "@/app/utils/db";
 import { ApiError, apiErrorResponse, readJson } from "@/app/lib/api";
 import { isValidObjectId, requireCurrentUser } from "@/app/lib/authz";
 import { assertMatchControlAccess } from "@/app/lib/match-access";
+import { getMatchClockSnapshot } from "@/app/lib/match-logic.mjs";
 import { USER_ROLES } from "@/app/lib/roles";
 import { writeAuditLog } from "@/app/lib/audit";
 
@@ -23,6 +24,8 @@ function matchSummary(match) {
   return {
     _id: match._id,
     status: match.status,
+    kickoffAt: match.kickoffAt,
+    clock: getMatchClockSnapshot(match),
     published: match.published,
     homeTeam: match.homeTeamId,
     awayTeam: match.awayTeamId,

@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronRight, Clock3, History, Radio, RefreshCw, Shield, Trophy } from "lucide-react";
-import { loadInitialOwnerMatches, loadOwnerMatchView, mergeUpdatedOwnerMatch } from "@/app/lib/owner-match-list.mjs";
+import { loadInitialOwnerMatches, loadOwnerMatchView, mergeUpdatedOwnerMatch, refreshOwnerMatchPages } from "@/app/lib/owner-match-list.mjs";
 import { MatchControlDashboard } from "@/components/dashboard/MatchDashboards";
 import StandaloneMatchManagement from "@/components/dashboard/StandaloneMatchManagement";
 import { FootballIcon } from "@/components/dashboard/MatchIcons";
+import MatchStatus, { useMatchNow } from "@/components/MatchStatus";
 
 const views = [
   { id: "upcoming", label: "Upcoming Matches", icon: CalendarDays },
@@ -40,15 +41,8 @@ function TeamBadge({ team }) {
   </span>;
 }
 
-function MatchStatus({ match }) {
-  const live = ["live", "paused", "half_time", "extra_time", "penalty_shootout"].includes(match.status);
-  const finished = ["completed", "full_time"].includes(match.status);
-  return <span className={`inline-flex rounded-full px-2 py-1 text-[10px] font-bold uppercase ${live ? "bg-green-600 text-white" : finished ? "bg-slate-600 text-white" : "bg-blue-800 text-blue-50"}`}>
-    {live ? match.status.replaceAll("_", " ") : finished ? "Finished" : match.status.replaceAll("_", " ")}
-  </span>;
-}
-
 export default function OwnerMatchManagement() {
+  const now = useMatchNow();
   const [view, setView] = useState("today");
   const [data, setData] = useState(null);
   const [selectedKey, setSelectedKey] = useState("");
@@ -56,6 +50,7 @@ export default function OwnerMatchManagement() {
   const [initialized, setInitialized] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
+  const revision = useRef(0);
   const pendingRequest = useRef(null);
 
   const load = useCallback(async (requestedView, cursor = null) => {
@@ -102,10 +97,38 @@ export default function OwnerMatchManagement() {
     return () => { active = false; generation.current += 1; controller.abort(); pendingRequest.current?.abort(); };
   }, []);
 
+  useEffect(() => {
+    if (!initialized || loading) return undefined;
+    let active = true;
+    let polling = false;
+    const controller = new AbortController();
+    const loadedCount = data?.matches.length || 0;
+    async function refreshVisibleMatches() {
+      if (polling || document.hidden) return;
+      polling = true;
+      const requestGeneration = generation.current;
+      const requestRevision = revision.current;
+      try {
+        const result = await refreshOwnerMatchPages(view, loadedCount, { signal: controller.signal });
+        if (active && requestGeneration === generation.current && requestRevision === revision.current) {
+          setData(result);
+          setError("");
+        }
+      } catch (loadError) {
+        if (active && requestGeneration === generation.current && loadError.name !== "AbortError") setError(loadError.message);
+      } finally {
+        polling = false;
+      }
+    }
+    const timer = setInterval(refreshVisibleMatches, 20_000);
+    return () => { active = false; controller.abort(); clearInterval(timer); };
+  }, [initialized, loading, view, data?.matches.length]);
+
   const selected = data?.matches.find((match) => matchKey(match) === selectedKey) || data?.matches[0];
   const viewLabel = views.find((item) => item.id === view).label;
 
   function updateMatch(kind, id, updated) {
+    revision.current += 1;
     setData((current) => {
       if (!current) return current;
       const exists = current.matches.some((match) => match.kind === kind && match._id === id);
@@ -149,7 +172,7 @@ export default function OwnerMatchManagement() {
                 const isSelected = selected && matchKey(selected) === matchKey(match);
                 return <li key={matchKey(match)}>
                   <button type="button" aria-pressed={isSelected} onClick={() => setSelectedKey(matchKey(match))} className={`w-full rounded-xl border p-3 text-left text-white transition ${isSelected ? "border-green-500 bg-emerald-950 ring-1 ring-green-500" : "border-slate-700 bg-[#0b1629] hover:border-emerald-500/60"}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2"><MatchStatus match={match} /><span className="text-xs text-slate-300">{match.kind === "tournament" ? match.tournamentId?.name || "Tournament unavailable" : "Standalone match"}</span></div>
+                    <div className="flex flex-wrap items-center justify-between gap-2"><MatchStatus match={match} now={now} className="text-[10px] font-bold tabular-nums" /><span className="text-xs text-slate-300">{match.kind === "tournament" ? match.tournamentId?.name || "Tournament unavailable" : "Standalone match"}</span></div>
                     <div className="mt-3 flex items-center gap-2"><TeamBadge team={match.homeTeamId} /><span className="min-w-0 flex-1 break-words text-sm font-semibold">{match.homeTeamId?.teamName || "Home team"}</span><span className="shrink-0 text-lg font-bold tabular-nums">{match.homeScore} – {match.awayScore}</span><span className="min-w-0 flex-1 break-words text-right text-sm font-semibold">{match.awayTeamId?.teamName || "TBD"}</span><TeamBadge team={match.awayTeamId} /><ChevronRight aria-hidden="true" className="size-4 shrink-0 text-slate-400" /></div>
                     <p className="mt-3 flex items-center gap-1 text-xs text-slate-300"><Clock3 aria-hidden="true" className="size-3" />{formatKickoff(match.kickoffAt)}</p>
                   </button>
@@ -161,7 +184,7 @@ export default function OwnerMatchManagement() {
         </section>
 
         {selected ? <section aria-label="Selected match" className="min-w-0 space-y-4 rounded-xl border border-slate-700 bg-[#0b1629] p-4 text-white">
-          <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><MatchStatus match={selected} /><span className="text-sm font-semibold">{selected.kind === "tournament" ? selected.tournamentId?.name || "Tournament unavailable" : "Standalone match"}</span></div><span className="text-xs text-slate-400">Match ID: {selected._id}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><MatchStatus match={selected} now={now} className="text-xs font-bold tabular-nums" /><span className="text-sm font-semibold">{selected.kind === "tournament" ? selected.tournamentId?.name || "Tournament unavailable" : "Standalone match"}</span></div><span className="text-xs text-slate-400">Match ID: {selected._id}</span></div>
           <div className="flex items-center justify-center gap-3 text-center sm:gap-5"><TeamBadge team={selected.homeTeamId} /><span className="min-w-0 flex-1 break-words text-sm font-semibold">{selected.homeTeamId?.teamName || "Home team"}</span><strong className="rounded-lg border border-green-500 bg-green-950 px-4 py-2 text-2xl tabular-nums">{selected.homeScore} – {selected.awayScore}</strong><span className="min-w-0 flex-1 break-words text-sm font-semibold">{selected.awayTeamId?.teamName || "TBD"}</span><TeamBadge team={selected.awayTeamId} /></div>
           <p className="text-center text-xs text-slate-300">{formatKickoff(selected.kickoffAt)}{selected.venue ? ` · ${selected.venue}` : ""}</p>
           <p className="flex items-center gap-2 text-xs text-slate-300"><Trophy aria-hidden="true" className="size-4" />{selected.organizationId?.name || selected.createdBy?.name || "Organisation unavailable"}{selected.kind === "tournament" && selected.tournamentId?.createdBy?.name ? ` · ${selected.tournamentId.createdBy.name}` : ""}</p>

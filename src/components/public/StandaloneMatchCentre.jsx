@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
+import MatchStatus from "@/components/MatchStatus";
 
 export function TeamFormation({ team }) {
   if (!team) return <p>Team unavailable.</p>;
@@ -63,8 +64,6 @@ export default function StandaloneMatchCentre({ matchId }) {
 
   if (!match) return <p role={error ? "alert" : "status"}>{error || "Loading match…"}</p>;
   const clock = standaloneClockWithSeconds(match, now);
-  const seconds = Math.max(0, Math.floor((new Date(match.kickoffAt).getTime() - now) / 1000));
-  const countdown = `${Math.floor(seconds / 3600)}h ${String(Math.floor(seconds % 3600 / 60)).padStart(2, "0")}m ${String(seconds % 60).padStart(2, "0")}s`;
   return (
     <section className="mx-auto max-w-5xl space-y-6">
       <Link href="/" className="text-sm text-primary underline">Back to live scores</Link>
@@ -75,7 +74,7 @@ export default function StandaloneMatchCentre({ matchId }) {
       </header>
       <div className="rounded-xl border p-6 text-center">
         {clock.status !== "scheduled" && <p className="text-4xl font-black tabular-nums">{match.homeScore} – {match.awayScore}</p>}
-        <p className="mt-2 font-semibold">{clock.status === "scheduled" ? `Starts in ${countdown}` : clock.status === "live" ? `LIVE · ${clock.timeLabel}` : clock.timeLabel}</p>
+        <MatchStatus match={match} now={now} standalone className="mt-2 block font-semibold tabular-nums" />
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <section className="rounded-lg border p-4">

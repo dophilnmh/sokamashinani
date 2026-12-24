@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatElapsedClock } from "@/app/lib/match-clock.mjs";
-import { standaloneClockWithSeconds } from "@/app/lib/standalone-matches.mjs";
 import { TeamFormation } from "@/components/public/StandaloneMatchCentre";
+import MatchStatus from "@/components/MatchStatus";
 
 async function getJson(path, signal) {
   const response = await fetch(path, { cache: "no-store", signal });
@@ -85,13 +84,6 @@ export default function InlineMatchDetails({ match, now }) {
 
   if (!data) return <div role={error ? "alert" : "status"} className="border-t border-white/10 px-4 py-4 text-sm text-white/65">{error || "Loading match details…"}</div>;
   const details = data.match;
-  const clock = standalone ? standaloneClockWithSeconds(details, now) : details.clock;
-  const clockText = standalone
-    ? clock.status === "live" ? `LIVE · ${clock.timeLabel}` : clock.status === "scheduled" ? "Scheduled" : clock.timeLabel
-    : details.status === "half_time" ? "HT"
-      : details.status === "completed" || details.status === "full_time" ? "FT"
-        : details.status === "scheduled" ? "Scheduled"
-          : `${details.status.replaceAll("_", " ").toUpperCase()} · ${formatElapsedClock(clock.elapsedSeconds + (clock.running ? Math.max(0, now - receivedAt) / 1000 : 0))}`;
   const events = standalone
     ? [
       ...(details.goals || []).map((goal) => ({ id: `goal-${goal._id}`, type: "goal", minute: goal.minute, player: goal.scorerName, assist: goal.assistName, team: goal.team === "home" ? details.home?.name : details.away?.name })),
@@ -105,7 +97,7 @@ export default function InlineMatchDetails({ match, now }) {
   return (
     <div className="space-y-5 border-t border-white/10 bg-white/[0.03] px-4 py-4 sm:px-5">
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-      <p className="text-sm font-bold tabular-nums text-emerald-300">{clockText}</p>
+      <MatchStatus match={details} now={now} receivedAt={receivedAt} standalone={standalone} className="block text-sm font-bold tabular-nums" />
       <MatchEvents events={events} />
       <section>
         <h3 className="font-semibold">Lineups</h3>

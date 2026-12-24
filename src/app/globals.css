@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @source "../components";
 
+@media (prefers-reduced-motion: no-preference) {
+  .match-status-urgent {
+    animation: match-status-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes match-status-pulse {
+    50% { opacity: 0.75; }
+  }
+}
+
 @theme {
   /* Application colors */
   --color-background: oklch(15% 0.025 160);

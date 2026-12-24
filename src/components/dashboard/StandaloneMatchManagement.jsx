@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { CalendarDays, ClipboardList, Radio, Trophy, Users } from "lucide-react";
 import { CardsIcon, FootballIcon, MatchControlNavigation } from "@/components/dashboard/MatchIcons";
+import MatchStatus, { useMatchNow } from "@/components/MatchStatus";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import counties from "@/lib/kenyan_counties.json";
 import wardsByCounty from "@/lib/kenyan_wards.json";
@@ -216,6 +217,7 @@ function CardForm({ match, card, teams, busy, onSave }) {
 }
 
 export default function StandaloneMatchManagement({ matchId = "", compact = false, onUpdated }) {
+  const now = useMatchNow();
   const [teams, setTeams] = useState([]);
   const [formations, setFormations] = useState(["4-3-3"]);
   const [matches, setMatches] = useState([]);
@@ -354,7 +356,7 @@ export default function StandaloneMatchManagement({ matchId = "", compact = fals
         </div>) : <div className="overflow-x-auto"><table className="w-full min-w-[850px] text-left text-sm">
           <thead className="bg-secondary text-muted-foreground"><tr><th className="p-3">Match</th><th className="p-3">Date &amp; time</th><th className="p-3">Venue</th><th className="p-3">Status</th><th className="p-3">Actions</th></tr></thead>
           <tbody>{matches.map((match) => <Fragment key={match._id}>
-            <tr className="border-t align-top"><td className="p-3 font-medium">{match.homeTeamId?.teamName} {match.homeScore} – {match.awayScore} {match.awayTeamId?.teamName}</td><td className="p-3">{new Date(match.kickoffAt).toLocaleString()}</td><td className="p-3">{match.venue}</td><td className="p-3"><span className="rounded-full bg-primary/10 px-2 py-1 text-xs text-primary">{match.timeLabel || match.status.replaceAll("_", " ")}</span></td><td className="p-3">{matchActions(match)}</td></tr>
+            <tr className="border-t align-top"><td className="p-3 font-medium">{match.homeTeamId?.teamName} {match.homeScore} – {match.awayScore} {match.awayTeamId?.teamName}</td><td className="p-3">{new Date(match.kickoffAt).toLocaleString()}</td><td className="p-3">{match.venue}</td><td className="p-3"><MatchStatus match={match} now={now} standalone className="text-xs font-bold tabular-nums" /></td><td className="p-3">{matchActions(match)}</td></tr>
             {(match.goals?.length > 0 || match.cards?.length > 0) && <tr><td colSpan={5} className="px-3 pb-3">{matchEvents(match)}</td></tr>}
           </Fragment>)}</tbody>
         </table></div>}

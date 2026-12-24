@@ -20,6 +20,16 @@ export async function loadInitialOwnerMatches(options = {}) {
   }
 }
 
+export async function refreshOwnerMatchPages(view, loadedCount, options = {}) {
+  let result = await loadOwnerMatchView(view, options);
+  const matches = [...result.matches];
+  while (result.nextCursor && matches.length < loadedCount) {
+    result = await loadOwnerMatchView(view, { ...options, cursor: result.nextCursor });
+    matches.push(...result.matches);
+  }
+  return { ...result, matches };
+}
+
 export function mergeUpdatedOwnerMatch(match, updated) {
   return {
     ...match,

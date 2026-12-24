@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CardsIcon, FootballIcon, MatchControlNavigation } from "@/components/dashboard/MatchIcons";
+import MatchStatus, { useMatchNow } from "@/components/MatchStatus";
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -150,6 +151,7 @@ function MatchRow({
   officials,
   onReschedule,
   onAssignOfficial,
+  now,
 }) {
   const [kickoffAt, setKickoffAt] = useState(dateTimeValue(match.kickoffAt));
   const [venue, setVenue] = useState(match.venue || "");
@@ -161,7 +163,7 @@ function MatchRow({
         <div>
           <p className="font-semibold">{home} {match.status === "completed" ? ` ${match.homeScore} – ${match.awayScore} ` : " vs. "} {away}</p>
           <p className="text-xs text-muted-foreground">
-            {match.stage.replace("_", " ")}{match.groupCode ? ` · Group ${match.groupCode}` : ""} · Round {match.roundNumber} · {match.status}
+            {match.stage.replace("_", " ")}{match.groupCode ? ` · Group ${match.groupCode}` : ""} · Round {match.roundNumber} · <MatchStatus match={match} now={now} className="font-semibold tabular-nums" />
           </p>
           <p className="text-xs text-muted-foreground">
             {match.kickoffAt ? new Date(match.kickoffAt).toLocaleString() : "Kick-off not scheduled"} · {match.venue || "Venue not set"}
@@ -231,6 +233,7 @@ function MatchRow({
 }
 
 export function FixturesDashboard({ tournamentId, role }) {
+  const now = useMatchNow();
   const canManage = ["system_owner", "tournament_organizer"].includes(role);
   const [tournament, setTournament] = useState(null);
   const [matches, setMatches] = useState([]);
@@ -240,13 +243,16 @@ export function FixturesDashboard({ tournamentId, role }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const refreshGeneration = useRef(0);
 
   const refresh = useCallback(async () => {
+    const requestGeneration = ++refreshGeneration.current;
     const [tournamentResult, matchesResult, teamsResult] = await Promise.all([
       request(`/api/tournaments/${tournamentId}`),
       request(`/api/tournaments/${tournamentId}/matches`),
       request(`/api/tournaments/${tournamentId}/teams`),
     ]);
+    if (requestGeneration !== refreshGeneration.current) return;
     setTournament(tournamentResult.tournament);
     setMatches(matchesResult.matches);
     setConflicts(matchesResult.conflicts);
@@ -276,6 +282,14 @@ export function FixturesDashboard({ tournamentId, role }) {
       active = false;
     };
   }, [tournamentId, canManage]);
+
+  useEffect(() => {
+    if (busy) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) refresh().catch((requestError) => setError(requestError.message));
+    }, 20_000);
+    return () => clearInterval(timer);
+  }, [busy, refresh]);
 
   async function run(action, body, successMessage) {
     setBusy(true);
@@ -433,7 +447,7 @@ export function FixturesDashboard({ tournamentId, role }) {
       )}
       <ul className="space-y-3">
         {matches.map((match) => (
-          <MatchRow key={match._id} match={match} canManage={canManage} canControl={canManage || role === "match_official"} busy={busy} officials={officials} onAssignOfficial={assignOfficial} onReschedule={(matchId, kickoffAt, venue) =>
+          <MatchRow key={match._id} match={match} now={now} canManage={canManage} canControl={canManage || role === "match_official"} busy={busy} officials={officials} onAssignOfficial={assignOfficial} onReschedule={(matchId, kickoffAt, venue) =>
             run("reschedule", { matchId, kickoffAt: isoDateTime(kickoffAt), venue, reason: "Organizer rescheduled fixture." }, "Fixture rescheduled.")
           } />
         ))}
@@ -536,17 +550,42 @@ function TeamLineupForm({ matchId, team, lineup, editable, onSaved }) {
 }
 
 export function MatchLineupsDashboard({ matchId, role }) {
+  const now = useMatchNow();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [receivedAt, setReceivedAt] = useState(0);
+  const refreshGeneration = useRef(0);
   const refresh = useCallback(async () => {
+    const requestGeneration = ++refreshGeneration.current;
     const result = await request(`/api/matches/${matchId}/lineups`);
-    setData(result);
+    if (requestGeneration === refreshGeneration.current) {
+      setReceivedAt(Date.now());
+      setData(result);
+    }
   }, [matchId]);
   useEffect(() => {
     refresh().catch((requestError) => setError(requestError.message));
   }, [refresh]);
+
+  useEffect(() => {
+    if (busy) return undefined;
+    let active = true;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      const requestGeneration = ++refreshGeneration.current;
+      request(`/api/matches/${matchId}/lineups`)
+        .then((result) => {
+          if (active && requestGeneration === refreshGeneration.current) {
+            setReceivedAt(Date.now());
+            setData((current) => current ? { ...current, match: result.match } : current);
+          }
+        })
+        .catch((requestError) => { if (active) setError(requestError.message); });
+    }, 20_000);
+    return () => { active = false; clearInterval(timer); };
+  }, [busy, matchId]);
 
   async function save() {
     await refresh();
@@ -581,7 +620,7 @@ export function MatchLineupsDashboard({ matchId, role }) {
     <section className="space-y-5">
       <header>
         <h1 className="text-2xl font-bold">{data.match.homeTeam?.teamName} vs. {data.match.awayTeam?.teamName} · Match lineups</h1>
-        <p className="text-sm text-muted-foreground">Status: {data.match.status}{data.match.matchSheetConfirmed ? " · Match sheet confirmed" : " · Awaiting match-sheet confirmation"}</p>
+        <p className="text-sm text-muted-foreground">Status: <MatchStatus match={data.match} now={now} receivedAt={receivedAt} className="font-semibold tabular-nums" />{data.match.matchSheetConfirmed ? " · Match sheet confirmed" : " · Awaiting match-sheet confirmation"}</p>
       </header>
       <ErrorMessage>{error}</ErrorMessage>
       {message && <p role="status" className="text-sm text-green-700">{message}</p>}
@@ -607,10 +646,13 @@ export function MatchLineupsDashboard({ matchId, role }) {
 }
 
 export function PublicMatchCentre({ matchId }) {
+  const now = useMatchNow();
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
+  const [receivedAt, setReceivedAt] = useState(0);
   const refresh = useCallback(async () => {
     const result = await request(`/api/matches/${matchId}`);
+    setReceivedAt(Date.now());
     setState(result);
   }, [matchId]);
   useEffect(() => {
@@ -619,6 +661,7 @@ export function PublicMatchCentre({ matchId }) {
     request(`/api/matches/${matchId}`)
       .then((result) => {
         if (!active) return;
+        setReceivedAt(Date.now());
         setState(result);
         const after = result.events.at(-1)?._id || "";
         source = new EventSource(`/api/matches/${matchId}/stream${after ? `?after=${after}` : ""}`);
@@ -642,30 +685,6 @@ export function PublicMatchCentre({ matchId }) {
       source?.close();
     };
   }, [matchId, refresh]);
-
-  useEffect(() => {
-    if (!state?.match.clock.running) return undefined;
-    const timer = setInterval(() => {
-      setState((current) => {
-        if (!current?.match.clock.running) return current;
-        const elapsedSeconds = current.match.clock.elapsedSeconds + 1;
-        return {
-          ...current,
-          match: {
-            ...current.match,
-            clock: {
-              ...current.match.clock,
-              elapsedSeconds,
-              minute: Math.floor(elapsedSeconds / 60),
-              seconds: elapsedSeconds % 60,
-              timeLabel: `${Math.floor(elapsedSeconds / 60)}'`,
-            },
-          },
-        };
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [state?.match.clock.running]);
 
   if (error && !state) return <ErrorMessage>{error}</ErrorMessage>;
   if (!state) return <p className="text-sm text-muted-foreground">Loading live match…</p>;
@@ -693,8 +712,7 @@ export function PublicMatchCentre({ matchId }) {
             Penalties: {match.penaltyScore?.homeScore || 0} – {match.penaltyScore?.awayScore || 0}
           </p>
         )}
-        <p className="mt-2 text-lg font-semibold">{match.status.replace("_", " ").toUpperCase()}</p>
-        <p className="text-2xl font-bold tabular-nums">{match.clock.timeLabel}</p>
+        <MatchStatus match={match} now={now} receivedAt={receivedAt} className="mt-2 block text-lg font-bold tabular-nums" />
         {match.clock.injuryTimeMinutes > 0 && <p className="text-sm text-muted-foreground">Injury time announced: +{match.clock.injuryTimeMinutes}</p>}
       </div>
       {error && <p role="status" className="text-xs text-muted-foreground">{error}</p>}
@@ -768,14 +786,24 @@ export function TournamentStandings({ tournamentId }) {
 }
 
 export function PublicTournamentFixtures({ tournamentId }) {
+  const now = useMatchNow();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    request(`/api/public/tournaments/${tournamentId}/matches`)
-      .then(setData)
-      .catch((requestError) => setError(requestError.message));
+    let active = true;
+    async function load() {
+      try {
+        const result = await request(`/api/public/tournaments/${tournamentId}/matches`);
+        if (active) { setData(result); setError(""); }
+      } catch (requestError) {
+        if (active) setError(requestError.message);
+      }
+    }
+    load();
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 20_000);
+    return () => { active = false; clearInterval(timer); };
   }, [tournamentId]);
-  if (error) return <ErrorMessage>{error}</ErrorMessage>;
+  if (error && !data) return <ErrorMessage>{error}</ErrorMessage>;
   if (!data) return <p className="text-sm text-muted-foreground">Loading public fixtures…</p>;
   return (
     <section className="mx-auto max-w-4xl space-y-5">
@@ -783,12 +811,13 @@ export function PublicTournamentFixtures({ tournamentId }) {
         <h1 className="text-2xl font-bold">{data.tournament.name} · Fixtures</h1>
         <Link href={`/tournaments/${tournamentId}/standings`} className="text-sm text-primary underline">Standings</Link>
       </header>
+      <ErrorMessage>{error}</ErrorMessage>
       <ul className="space-y-3">
         {data.matches.map((match) => (
           <li key={match._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
             <div>
               <p className="font-semibold">{match.homeTeamId?.teamName || "TBD"} {["live", "paused", "half_time", "extra_time", "full_time", "completed"].includes(match.status) ? `${match.homeScore} – ${match.awayScore}` : "vs."} {match.awayTeamId?.teamName || "BYE"}</p>
-              <p className="text-sm text-muted-foreground">{match.status.replaceAll("_", " ")} · {match.stage.replaceAll("_", " ")}{match.groupCode ? ` · Group ${match.groupCode}` : ""} · {match.venue} · {match.kickoffAt ? new Date(match.kickoffAt).toLocaleString() : "Unscheduled"}</p>
+              <p className="text-sm text-muted-foreground"><MatchStatus match={match} now={now} className="font-semibold tabular-nums" /> · {match.stage.replaceAll("_", " ")}{match.groupCode ? ` · Group ${match.groupCode}` : ""} · {match.venue} · {match.kickoffAt ? new Date(match.kickoffAt).toLocaleString() : "Unscheduled"}</p>
             </div>
             <Link href={`/matches/${match._id}`} className="rounded border px-3 py-2 text-sm text-primary">Open live match centre</Link>
           </li>
@@ -800,6 +829,7 @@ export function PublicTournamentFixtures({ tournamentId }) {
 }
 
 export function MatchControlDashboard({ matchId, onUpdated, embedded = false }) {
+  const now = useMatchNow();
   const [data, setData] = useState(null);
   const [lineups, setLineups] = useState(null);
   const [error, setError] = useState("");
@@ -812,19 +842,34 @@ export function MatchControlDashboard({ matchId, onUpdated, embedded = false }) 
   const [correctionTeamId, setCorrectionTeamId] = useState("");
   const [correctionPlayerId, setCorrectionPlayerId] = useState("");
   const [controlTab, setControlTab] = useState("match");
+  const [receivedAt, setReceivedAt] = useState(0);
+  const refreshGeneration = useRef(0);
 
   const refresh = useCallback(async () => {
+    const requestGeneration = ++refreshGeneration.current;
     const [matchState, lineupData] = await Promise.all([
       request(`/api/matches/${matchId}/control`),
       request(`/api/matches/${matchId}/lineups`),
     ]);
-    setData(matchState);
-    setLineups(lineupData);
+    if (requestGeneration === refreshGeneration.current) {
+      setReceivedAt(Date.now());
+      setData(matchState);
+      setLineups(lineupData);
+    }
     return matchState;
   }, [matchId]);
   useEffect(() => {
     refresh().catch((requestError) => setError(requestError.message));
+    return () => { refreshGeneration.current += 1; };
   }, [refresh]);
+
+  useEffect(() => {
+    if (busy) return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) refresh().catch((requestError) => setError(requestError.message));
+    }, 20_000);
+    return () => clearInterval(timer);
+  }, [busy, refresh]);
 
   const activeTeams = useMemo(() => [
     { team: data?.match.homeTeamId || lineups?.match.homeTeam, lineup: lineups?.home },
@@ -999,7 +1044,7 @@ export function MatchControlDashboard({ matchId, onUpdated, embedded = false }) 
             Penalties: {penaltyScore.homeScore} – {penaltyScore.awayScore}
           </p>
         )}
-        <p className="mt-1 text-2xl font-semibold tabular-nums">{clock.timeLabel} · {match.status}</p>
+        <MatchStatus match={{ ...match, clock: match.clock || clock }} now={now} receivedAt={receivedAt} className="mt-1 block text-2xl font-semibold tabular-nums" />
         <p className="text-xs text-muted-foreground">Server clock · {clock.period.replaceAll("_", " ")}</p>
       </div>
       <div hidden={embedded && activeTab !== "match"} className="space-y-5">

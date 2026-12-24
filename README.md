@@ -197,6 +197,16 @@ server for verification. Videos must be public or unlisted and embeddable.
 The owner live dashboard groups upcoming, live and completed tournament and
 standalone matches. Select an upcoming or live match directly to set up a link;
 managing an existing broadcast does not start its external stream.
+For a completed match, the owner can add a free replay link from the Completed
+tab, including when there was no earlier broadcast. YouTube recordings must be
+embeddable and processed; recordings still processing are labeled accordingly.
+Facebook replay availability is broadcaster-reported and unverified. Owners
+can upload JPEG, PNG or WebP broadcast thumbnails (up to 5 MB) after creating
+the broadcast; uploads require the existing Cloudinary configuration.
+
+The public `/live` page refreshes its live and previous-stream lists
+automatically. Mux live streams retain their existing paid access controls;
+Mux recording playback and Cloudflare Stream are not currently integrated.
 
 Facebook status is manually reported by the submitting broadcaster or owner and
 is explicitly labeled unverified. Only supported public Facebook video URLs

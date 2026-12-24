@@ -15,6 +15,7 @@ import Match from "@/app/models/Match";
 import StandaloneMatch from "@/app/models/StandaloneMatch";
 import "@/app/models/Team";
 import "@/app/models/StandaloneTeam";
+import { standaloneClock } from "@/app/lib/standalone-matches.mjs";
 
 export async function GET(request) {
   try {
@@ -76,6 +77,9 @@ export async function POST(request) {
     const broadcasterName = typeof body.broadcasterName === "string" ? body.broadcasterName.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
     const provider = body.provider || "youtube";
+    const contentKind = body.contentKind || "live";
+    if (!["live", "replay"].includes(contentKind)) throw new ApiError(400, "Choose live broadcast or replay.");
+    if (contentKind === "replay" && user.role !== USER_ROLES.SYSTEM_OWNER) throw new ApiError(403, "Only the system owner can add a replay.");
     if (!["youtube", "facebook"].includes(provider)) throw new ApiError(400, "Choose YouTube or Facebook.");
     const inputUrl = body.url || body.youtubeUrl;
     const videoId = provider === "youtube" ? parseYouTubeVideoId(inputUrl) : null;
@@ -84,6 +88,7 @@ export async function POST(request) {
     if (description.length > 3000) throw new ApiError(400, "Description must be at most 3000 characters.");
     if (!videoId && !facebookUrl) throw new ApiError(400, "Enter a supported HTTPS video URL for the selected provider.");
     if (provider === "facebook" && !["upcoming", "live", "ended", "unavailable"].includes(body.availability)) throw new ApiError(400, "Choose a Facebook broadcast status.");
+    if (provider === "facebook" && contentKind === "replay" && body.availability !== "ended") throw new ApiError(400, "A new Facebook replay must be marked ended.");
     if (body.accessType !== "free") throw new ApiError(400, "External broadcasts must be free; use the existing streaming service for premium access.");
     const workflow = youtubeSubmissionWorkflow(user.role, user._id, kind);
     let relations;
@@ -93,6 +98,7 @@ export async function POST(request) {
       if (!match) {
         throw new ApiError(404, "Eligible standalone match not found.");
       }
+      if (contentKind === "replay" && !["completed", "full_time"].includes(standaloneClock(match).status)) throw new ApiError(409, "Replay links can only be added after the match ends.");
       relations = { standaloneMatchId: match._id, organizerId: user._id };
     } else {
       const [tournament, match] = await Promise.all([
@@ -100,14 +106,16 @@ export async function POST(request) {
         Match.findOne({ _id: body.matchId, tournamentId: body.tournamentId, ...(user.role !== USER_ROLES.SPORTS_MEDIA ? {} : { published: true, status: { $in: ["scheduled", "live", "paused", "half_time", "extra_time", "penalty_shootout"] } }) }),
       ]);
       if (!tournament || !match || String(match.organizationId) !== String(tournament.organizationId)) throw new ApiError(404, "Eligible tournament or match not found.");
+      if (contentKind === "replay" && !["completed", "full_time"].includes(match.status)) throw new ApiError(409, "Replay links can only be added after the match ends.");
       await assertYouTubeSubmitAccess(user, tournament);
       relations = { tournamentId: tournament._id, matchId: match._id, organizationId: tournament.organizationId, organizerId: tournament.createdBy };
     }
-    const availability = provider === "youtube" ? await verifyYouTubeVideo(videoId) : body.availability;
+    const availability = provider === "youtube" ? await verifyYouTubeVideo(videoId, { allowReplay: contentKind === "replay" }) : body.availability;
     if (provider === "youtube" && availability === "unavailable") throw new ApiError(422, "YouTube cannot verify an accessible, embeddable live broadcast or replay for this link.");
+    if (contentKind === "replay" && !["ended", "processing"].includes(availability)) throw new ApiError(422, "This video has not ended. Add it as a live broadcast instead.");
     const broadcast = await YouTubeBroadcast.create({
       ...relations, submittedBy: user._id, submittedRole: user.role,
-      provider, title, description, broadcasterName, originalUrl: facebookUrl || inputUrl.trim(), youtubeVideoId: videoId || undefined,
+      provider, contentKind, title, description, broadcasterName, originalUrl: facebookUrl || inputUrl.trim(), youtubeVideoId: videoId || undefined,
       accessType: "free", availability, ...(provider === "youtube" ? { checkedAt: new Date() } : {}),
       ...workflow,
     });

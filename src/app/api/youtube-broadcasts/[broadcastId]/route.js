@@ -36,6 +36,7 @@ export async function PATCH(request, { params }) {
       if (broadcast.provider !== "facebook" || !["upcoming", "live", "ended", "unavailable"].includes(body.availability)) {
         throw new ApiError(400, "Choose a Facebook broadcast status.");
       }
+      if (broadcast.contentKind === "replay" && !["ended", "unavailable"].includes(body.availability)) throw new ApiError(400, "A replay must be ended or unavailable.");
       broadcast.availability = body.availability;
     }
     if (["approve", "publish"].includes(body.action)) {
@@ -53,7 +54,7 @@ export async function PATCH(request, { params }) {
         if (!tournament || !match || !authorized) throw new ApiError(409, "The match, tournament or broadcaster is no longer authorized.");
       }
       if (broadcast.provider !== "facebook") {
-        const availability = await verifyYouTubeVideo(broadcast.youtubeVideoId);
+        const availability = await verifyYouTubeVideo(broadcast.youtubeVideoId, { allowReplay: broadcast.contentKind === "replay" });
         if (availability === "unavailable") throw new ApiError(409, "This video is private, unavailable, not embeddable or not a verified live broadcast.");
         broadcast.availability = availability;
         broadcast.checkedAt = new Date();
@@ -71,10 +72,11 @@ export async function PATCH(request, { params }) {
       if (!videoId && !facebookUrl) throw new ApiError(400, "Enter a supported HTTPS video URL for the selected provider.");
       let availability;
       if (provider === "youtube") {
-        availability = await verifyYouTubeVideo(videoId);
+        availability = await verifyYouTubeVideo(videoId, { allowReplay: broadcast.contentKind === "replay" });
         if (availability === "unavailable") throw new ApiError(422, "YouTube cannot verify this broadcast.");
       } else {
         if (!["upcoming", "live", "ended", "unavailable"].includes(body.availability)) throw new ApiError(400, "Choose a Facebook broadcast status.");
+        if (broadcast.contentKind === "replay" && !["ended", "unavailable"].includes(body.availability)) throw new ApiError(400, "A replay must be ended or unavailable.");
         availability = body.availability;
       }
       broadcast.title = title;
@@ -98,7 +100,7 @@ export async function PATCH(request, { params }) {
     if (body.action === "remove") { broadcast.published = false; broadcast.removedAt = new Date(); }
     if (body.action === "refresh") {
       if (broadcast.provider === "facebook") throw new ApiError(400, "Facebook status must be updated manually.");
-      broadcast.availability = await verifyYouTubeVideo(broadcast.youtubeVideoId);
+      broadcast.availability = await verifyYouTubeVideo(broadcast.youtubeVideoId, { allowReplay: broadcast.contentKind === "replay" });
       broadcast.checkedAt = new Date();
     }
     if (typeof body.reason === "string") broadcast.reviewNote = body.reason.trim().slice(0, 1000);

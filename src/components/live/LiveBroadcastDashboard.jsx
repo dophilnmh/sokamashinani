@@ -113,6 +113,26 @@ export default function LiveBroadcastDashboard({ matchFirst = false }) {
     }
   }
 
+  async function uploadThumbnail(id, file) {
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      form.set("targetType", "mux-broadcast-thumbnail");
+      form.set("targetId", id);
+      const response = await fetch("/api/uploads/images", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Thumbnail upload failed.");
+      await refresh();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const matches = options.matches.filter(
     (match) => !match.alreadyScheduled && (matchFirst || match.tournamentId === selectedTournamentId)
   );
@@ -185,6 +205,7 @@ export default function LiveBroadcastDashboard({ matchFirst = false }) {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href={`/live/${broadcast.id}`} className="rounded border px-3 py-2 text-sm">Viewer page</Link>
+              {matchFirst && <label className="cursor-pointer rounded border px-3 py-2 text-sm">Upload thumbnail<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} className="sr-only" onChange={(event) => { uploadThumbnail(broadcast.id, event.target.files?.[0]); event.target.value = ""; }} /></label>}
               <button onClick={() => loadCredentials(broadcast.id)} className="rounded border px-3 py-2 text-sm">Ingest credentials</button>
               <button onClick={() => loadStats(broadcast.id)} className="rounded border px-3 py-2 text-sm">Audience stats</button>
               {broadcast.status === "scheduled" && <button onClick={() => control(broadcast.id, "start")} className="rounded bg-primary px-3 py-2 text-sm text-primary-foreground">Prepare stream</button>}

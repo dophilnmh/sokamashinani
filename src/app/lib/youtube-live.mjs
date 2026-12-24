@@ -1,16 +1,18 @@
 import { YouTubeMetadataError } from "./youtube.js";
 
-export function youtubeLiveStatus(video) {
+export function youtubeLiveStatus(video, { allowReplay = false } = {}) {
   if (!video || !["public", "unlisted"].includes(video.status?.privacyStatus) || video.status?.embeddable !== true) {
     return "unavailable";
   }
-  if (video.snippet?.liveBroadcastContent === "live") return "live";
-  if (video.snippet?.liveBroadcastContent === "upcoming") return "upcoming";
-  if (video.liveStreamingDetails?.actualEndTime && (!video.status.uploadStatus || video.status.uploadStatus === "processed")) return "ended";
+  if (video.snippet?.liveBroadcastContent === "live") return allowReplay ? "unavailable" : "live";
+  if (video.snippet?.liveBroadcastContent === "upcoming") return allowReplay ? "unavailable" : "upcoming";
+  if ((video.liveStreamingDetails?.actualEndTime || allowReplay) && video.status.uploadStatus === "uploaded") return "processing";
+  if (video.status.uploadStatus === "processed" && (video.liveStreamingDetails?.actualEndTime || (allowReplay && video.snippet?.liveBroadcastContent === "none"))) return "ended";
+  if (video.liveStreamingDetails?.actualEndTime && !video.status.uploadStatus) return "ended";
   return "unavailable";
 }
 
-export async function fetchYouTubeLiveStatus(videoId, { fetchVideo = fetch, apiKey = process.env.YOUTUBE_API_KEY } = {}) {
+export async function fetchYouTubeLiveStatus(videoId, { fetchVideo = fetch, apiKey = process.env.YOUTUBE_API_KEY, allowReplay = false } = {}) {
   if (!/^[A-Za-z0-9_-]{11}$/.test(String(videoId))) {
     throw new YouTubeMetadataError("Enter a valid YouTube video link.", 400);
   }
@@ -27,5 +29,5 @@ export async function fetchYouTubeLiveStatus(videoId, { fetchVideo = fetch, apiK
   }
   if (!response.ok) throw new YouTubeMetadataError("YouTube could not verify this broadcast.", 502);
   const payload = await response.json();
-  return youtubeLiveStatus(payload?.items?.[0]);
+  return youtubeLiveStatus(payload?.items?.[0], { allowReplay });
 }

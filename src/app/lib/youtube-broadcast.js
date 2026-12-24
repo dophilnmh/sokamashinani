@@ -59,9 +59,9 @@ export async function broadcasterStillAuthorized(broadcast) {
   return Boolean(approved && authorization && user);
 }
 
-export async function verifyYouTubeVideo(videoId) {
+export async function verifyYouTubeVideo(videoId, { allowReplay = false } = {}) {
   try {
-    return await fetchYouTubeLiveStatus(videoId);
+    return await fetchYouTubeLiveStatus(videoId, { allowReplay });
   } catch (error) {
     if (error instanceof YouTubeMetadataError) throw new ApiError(error.status, error.message);
     throw error;
@@ -80,7 +80,7 @@ export async function publicYouTubeBroadcast(matchFilter) {
     let availability = broadcast.availability;
     if (broadcast.provider !== "facebook" && (!broadcast.checkedAt || Date.now() - new Date(broadcast.checkedAt).getTime() >= 60_000)) {
       try {
-        availability = await verifyYouTubeVideo(broadcast.youtubeVideoId);
+        availability = await verifyYouTubeVideo(broadcast.youtubeVideoId, { allowReplay: broadcast.contentKind === "replay" });
       } catch (error) {
         if (!(error instanceof ApiError)) throw error;
         verificationError = error;
@@ -97,6 +97,7 @@ export async function publicYouTubeBroadcast(matchFilter) {
   }
   const selected = available.find(({ availability }) => availability === "live")
     || available.find(({ availability }) => availability === "ended")
+    || available.find(({ availability }) => availability === "processing")
     || available.find(({ availability }) => availability === "upcoming");
   if (!selected && verificationError) throw verificationError;
   return selected ? {
@@ -106,7 +107,7 @@ export async function publicYouTubeBroadcast(matchFilter) {
     provider: selected.broadcast.provider || "youtube",
     status: selected.availability,
     statusUnverified: selected.broadcast.provider === "facebook",
-    facebookUrl: selected.broadcast.provider === "facebook" && selected.availability !== "upcoming" ? selected.broadcast.originalUrl : null,
-    youtubeVideoId: selected.availability === "upcoming" ? null : selected.broadcast.youtubeVideoId,
+    facebookUrl: selected.broadcast.provider === "facebook" && !["upcoming", "processing"].includes(selected.availability) ? selected.broadcast.originalUrl : null,
+    youtubeVideoId: ["upcoming", "processing"].includes(selected.availability) ? null : selected.broadcast.youtubeVideoId,
   } : null;
 }

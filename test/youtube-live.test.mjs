@@ -10,12 +10,23 @@ test("live status requires an accessible embeddable YouTube broadcast", () => {
   assert.equal(youtubeLiveStatus({ status, snippet: { liveBroadcastContent: "upcoming" } }), "upcoming");
   assert.equal(youtubeLiveStatus({ status, snippet: { liveBroadcastContent: "live" } }), "live");
   assert.equal(youtubeLiveStatus({ status, snippet: { liveBroadcastContent: "none" }, liveStreamingDetails: { actualEndTime: "2026-01-01T00:00:00Z" } }), "ended");
-  assert.equal(youtubeLiveStatus({ status: { ...status, uploadStatus: "uploaded" }, snippet: { liveBroadcastContent: "none" }, liveStreamingDetails: { actualEndTime: "2026-01-01T00:00:00Z" } }), "unavailable");
+  assert.equal(youtubeLiveStatus({ status: { ...status, uploadStatus: "uploaded" }, snippet: { liveBroadcastContent: "none" }, liveStreamingDetails: { actualEndTime: "2026-01-01T00:00:00Z" } }), "processing");
   assert.equal(youtubeLiveStatus({ status: { ...status, privacyStatus: "unlisted" }, snippet: { liveBroadcastContent: "live" } }), "live");
   assert.equal(youtubeLiveStatus({ status: { ...status, privacyStatus: "private" }, snippet: { liveBroadcastContent: "live" } }), "unavailable");
   assert.equal(youtubeLiveStatus({ status: { ...status, embeddable: false }, snippet: { liveBroadcastContent: "live" } }), "unavailable");
   assert.equal(youtubeLiveStatus({ status, snippet: { liveBroadcastContent: "none" } }), "unavailable");
   assert.equal(youtubeLiveStatus(null), "unavailable");
+});
+
+test("replays require an accessible processed video and reject live or upcoming links", () => {
+  const video = { status: { ...status, uploadStatus: "processed" }, snippet: { liveBroadcastContent: "none" } };
+  assert.equal(youtubeLiveStatus(video, { allowReplay: true }), "ended");
+  assert.equal(youtubeLiveStatus(video), "unavailable");
+  assert.equal(youtubeLiveStatus({ ...video, status: { ...status, uploadStatus: "uploaded" } }, { allowReplay: true }), "processing");
+  assert.equal(youtubeLiveStatus({ ...video, status }, { allowReplay: true }), "unavailable");
+  for (const liveBroadcastContent of ["live", "upcoming"]) assert.equal(youtubeLiveStatus({ ...video, snippet: { liveBroadcastContent } }, { allowReplay: true }), "unavailable");
+  for (const rejected of [{ ...status, privacyStatus: "private" }, { ...status, embeddable: false }]) assert.equal(youtubeLiveStatus({ ...video, status: { ...rejected, uploadStatus: "processed" } }, { allowReplay: true }), "unavailable");
+  assert.equal(youtubeLiveStatus(null, { allowReplay: true }), "unavailable");
 });
 
 test("status lookup asks YouTube and does not infer live from the URL", async () => {

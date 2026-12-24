@@ -4,6 +4,8 @@ import Player from "@/app/models/Player";
 import Team from "@/app/models/Team";
 import StandaloneTeam from "@/app/models/StandaloneTeam";
 import Tournament from "@/app/models/Tournament";
+import YouTubeBroadcast from "@/app/models/YouTubeBroadcast";
+import LiveBroadcast from "@/app/models/LiveBroadcast";
 import connect from "@/app/utils/db";
 import { ApiError, apiErrorResponse } from "@/app/lib/api";
 import {
@@ -62,7 +64,18 @@ export async function POST(request) {
     let folder;
     let updateTarget;
     let resourceType;
-    if (["tournament-logo", "tournament-banner"].includes(targetType)) {
+    if (["broadcast-thumbnail", "mux-broadcast-thumbnail"].includes(targetType)) {
+      if (user.role !== USER_ROLES.SYSTEM_OWNER) throw new ApiError(403, "Only the system owner can update broadcast thumbnails.");
+      await requirePermission("media:manage");
+      const Model = targetType === "broadcast-thumbnail" ? YouTubeBroadcast : LiveBroadcast;
+      const broadcast = await Model.findById(targetId);
+      if (!broadcast || broadcast.removedAt) throw new ApiError(404, "Broadcast not found.");
+      folder = `localscore/broadcasts/${broadcast._id}`;
+      updateTarget = async (url) => {
+        await Model.updateOne({ _id: broadcast._id }, { $set: { thumbnailUrl: url } });
+      };
+      resourceType = targetType === "broadcast-thumbnail" ? "youtube_broadcast" : "live_broadcast";
+    } else if (["tournament-logo", "tournament-banner"].includes(targetType)) {
       await requirePermission("tournaments:manage");
       const tournament = await Tournament.findById(targetId);
       if (!tournament) throw new ApiError(404, "Tournament not found.");

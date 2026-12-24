@@ -59,8 +59,36 @@ test("kickoff switches scheduled matches to live until an admin completes them",
   const now = new Date("2026-12-17T13:00:00Z");
   assert.deepEqual(standaloneViewFilter("live", now), { completedAt: null, kickoffAt: { $lte: now } });
   assert.deepEqual(standaloneViewFilter("fixtures", now), { completedAt: null, kickoffAt: { $gt: now } });
-  assert.deepEqual(standaloneViewFilter("previous", now), { completedAt: { $ne: null } });
   assert.throws(() => standaloneViewFilter("other", now), /Choose live/);
+});
+
+test("previous-match query agrees with the clock at full time and for manually completed matches", () => {
+  const now = new Date("2026-12-24T09:00:00Z");
+  const filter = standaloneViewFilter("previous", now);
+  const evaluate = (value, match) => {
+    if (typeof value === "string" && value.startsWith("$")) return match[value.slice(1)];
+    if (!value || typeof value !== "object" || value instanceof Date) return value;
+    if (value.$ifNull) return evaluate(value.$ifNull[0], match) ?? evaluate(value.$ifNull[1], match);
+    if (value.$multiply) return value.$multiply.reduce((product, item) => product * evaluate(item, match), 1);
+    if (value.$add) return value.$add.reduce((sum, item) => Number(sum) + Number(evaluate(item, match)), 0);
+    if (value.$lte) return evaluate(value.$lte[0], match) <= evaluate(value.$lte[1], match);
+    throw new Error("Unexpected query expression");
+  };
+  const matchesFilter = (match) => (match.completedAt != null && match.completedAt !== filter.$or[0].completedAt.$ne) ||
+    (match.completedAt == null && evaluate(filter.$or[1].$expr, match));
+  const base = { kickoffAt: new Date("2026-12-24T07:15:00Z") };
+  for (const [match, expected] of [
+    [base, true],
+    [{ ...base, kickoffAt: new Date("2026-12-24T07:15:00.001Z") }, false],
+    [{ ...base, firstHalfAdded: 2, secondHalfAdded: 3 }, false],
+    [{ ...base, firstHalfAdded: 2, secondHalfAdded: 3, completedAt: now }, true],
+    [{ ...base, halfMinutes: 60, breakMinutes: 15 }, false],
+    [{ ...base, kickoffAt: new Date("2026-12-23T09:00:00Z") }, true],
+    [{ ...base, kickoffAt: new Date("2026-12-24T10:00:00Z") }, false],
+  ]) {
+    assert.equal(matchesFilter(match), expected);
+    assert.equal(["full_time", "completed"].includes(standaloneClock(match, now.getTime()).status), expected);
+  }
 });
 
 test("scores reject invalid, negative and fractional values", () => {

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { ownerMatchCursorFilter, ownerMatchFilters, sortOwnerMatches } from "../src/app/lib/owner-match-list.mjs";
+import { standaloneViewFilter } from "../src/app/lib/standalone-matches.mjs";
 
 test("owner views cover today's Nairobi day and past results without tournament ownership filters", () => {
   const now = new Date("2026-12-23T22:30:00Z");
@@ -11,6 +12,7 @@ test("owner views cover today's Nairobi day and past results without tournament 
   assert.deepEqual(ownerMatchFilters("previous", now).tournament, {
     status: { $in: ["full_time", "completed"] },
   });
+  assert.deepEqual(ownerMatchFilters("previous", now).standalone, standaloneViewFilter("previous", now));
   assert.deepEqual(ownerMatchFilters("upcoming", now).standalone, {
     completedAt: null, kickoffAt: { $gt: now },
   });

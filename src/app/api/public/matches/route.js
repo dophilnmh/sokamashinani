@@ -76,7 +76,7 @@ export async function GET(request) {
           }
         : view === "previous"
           ? {
-              completedAt: { $ne: null },
+              ...standaloneViewFilter(view, now),
               kickoffAt: { $gte: previousRange.start, $lt: previousRange.end },
             }
       : standaloneViewFilter(view, now);

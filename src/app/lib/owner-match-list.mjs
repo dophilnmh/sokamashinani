@@ -1,4 +1,5 @@
 import { getNairobiDayRange } from "./tournament-schedule.mjs";
+import { standaloneViewFilter } from "./standalone-matches.mjs";
 
 export const OWNER_MATCH_PAGE_SIZE = 20;
 
@@ -19,31 +20,7 @@ export function ownerMatchFilters(view, now = new Date()) {
   if (view === "previous") {
     return {
       tournament: { status: { $in: ["full_time", "completed"] } },
-      standalone: {
-        $or: [
-          { completedAt: { $ne: null } },
-          {
-            completedAt: null,
-            $expr: {
-              $lte: [
-                { $add: [
-                  "$kickoffAt",
-                  { $multiply: [
-                    60000,
-                    { $add: [
-                      { $multiply: [{ $ifNull: ["$halfMinutes", 45] }, 2] },
-                      { $ifNull: ["$breakMinutes", 15] },
-                      { $ifNull: ["$firstHalfAdded", 0] },
-                      { $ifNull: ["$secondHalfAdded", 0] },
-                    ] },
-                  ] },
-                ] },
-                now,
-              ],
-            },
-          },
-        ],
-      },
+      standalone: standaloneViewFilter("previous", now),
     };
   }
   throw new Error("Choose upcoming, today, or previous matches.");
